@@ -79,19 +79,19 @@
                         OBBY KUIS <span class="text-amber-400">3D</span>
                     </h1>
                     <span id="stage-badge" class="px-2 py-0.5 rounded-lg bg-sky-500/30 border border-sky-400/40 text-sky-300 font-display text-xs font-bold">
-                        Pos 1 / 6
+                        Pos 1 / 4
                     </span>
                 </div>
-                <div class="flex items-center gap-3 mt-1 text-[11px] sm:text-xs font-bold text-slate-300">
+                <div class="flex items-center gap-2 sm:gap-3 mt-1 text-[11px] sm:text-xs font-bold text-slate-300">
                     <span class="flex items-center gap-1 text-amber-400">🪙 <span id="hud-coins">0</span></span>
                     <span>•</span>
                     <span class="flex items-center gap-1 text-emerald-400">⭐ Skor: <span id="hud-score">0</span></span>
-                    <span id="hud-grade-badge" class="px-2 py-0.5 rounded-md bg-sky-500/30 border border-sky-400/40 text-sky-200">
+                    <span id="hud-grade-badge" class="hidden sm:inline px-2 py-0.5 rounded-md bg-sky-500/30 border border-sky-400/40 text-sky-200">
                         🎓 Kelas 1-6 SD
                     </span>
-                    <span id="hud-room-badge" class="hidden px-2 py-0.5 rounded-md bg-purple-500/30 border border-purple-400/40 text-purple-200">
-                        🌐 Ruang: <b id="hud-room-code">----</b>
-                    </span>
+                    <button id="hud-room-badge" onclick="copyRoomCode()" title="Klik untuk menyalin kode ruang" class="hidden px-2 py-0.5 rounded-md bg-purple-500/40 hover:bg-purple-500/60 border border-purple-400/50 text-purple-100 cursor-pointer">
+                        🌐 Ruang: <b id="hud-room-code">----</b> 📋
+                    </button>
                 </div>
             </div>
         </div>
@@ -99,9 +99,10 @@
         <!-- Kanan: Tombol Kontrol Permainan -->
         <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
             <!-- Tombol Dasbor Pantau Guru (Muncul saat masuk sebagai Guru) -->
-            <button id="btn-teacher-dash" onclick="toggleTeacherDashboard()" class="hidden btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#581c87]">
+            <button id="btn-teacher-dash" onclick="toggleTeacherDashboard()" class="hidden btn-3d relative flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#581c87]">
                 <span>👩‍🏫</span>
                 <span>Pantau Siswa</span>
+                <span id="hud-pending-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-900 font-display text-xs font-bold animate-bounce">0</span>
             </button>
 
             <!-- Tombol Mulai / Ulang Checkpoint -->
@@ -129,21 +130,21 @@
         </div>
     </header>
 
-    <!-- NOTIFIKASI MENGAMBANG (CHECKPOINT / JAWABAN / JATUH) -->
-    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-        <div id="toast-content" class="px-5 py-2 rounded-2xl bg-slate-900/90 text-white font-display font-bold text-sm sm:text-base shadow-xl border border-white/20 backdrop-blur-md">
+    <!-- NOTIFIKASI MENGAMBANG -->
+    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none">
+        <div id="toast-content" class="px-5 py-2.5 rounded-2xl bg-slate-900/95 text-white font-display font-bold text-sm sm:text-base shadow-2xl border border-white/25 backdrop-blur-md">
             🚩 Checkpoint Tersimpan!
         </div>
     </div>
 
     <!-- PAPAN SKOR MULTIPLAYER REAL-TIME (KANAN ATAS DI BAWAH TOMBOL) -->
-    <aside id="leaderboard-panel" class="hidden fixed top-16 right-3 sm:right-5 z-20 w-52 sm:w-60 bg-slate-900/80 backdrop-blur-md text-white rounded-2xl border border-white/15 p-3 shadow-xl pointer-events-auto">
+    <aside id="leaderboard-panel" class="hidden fixed top-16 right-3 sm:right-5 z-20 w-56 sm:w-64 bg-slate-900/85 backdrop-blur-md text-white rounded-2xl border border-white/15 p-3 shadow-xl pointer-events-auto">
         <div class="flex items-center justify-between border-b border-white/15 pb-1.5 mb-2">
             <span class="font-display text-xs sm:text-sm font-bold text-amber-400 flex items-center gap-1.5">
-                👥 Pemain di Ruang (<span id="player-count">1</span>)
+                👥 Pemain Aktif (<span id="player-count">0</span>)
             </span>
             <button onclick="copyRoomCode()" title="Salin Kode Ruang" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold text-sky-300">
-                📋 Salin
+                📋 Kode: <span id="lb-room-code">----</span>
             </button>
         </div>
         <div id="leaderboard-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs">
@@ -160,17 +161,15 @@
 
         <!-- Petunjuk Putar Kamera (Tengah Bawah) -->
         <div class="hidden sm:block absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/60 text-white/90 text-xs font-semibold backdrop-blur-sm border border-white/10">
-            🕹️ WASD / Joystick untuk Jalan • Spasi / Tombol A untuk Lompat • Geser layar untuk Putar Kamera
+            🕹️ WASD / Joystick untuk Jalan • Spasi / Tombol Lompat • Geser layar untuk Putar Kamera
         </div>
 
         <!-- Tombol Lompat & Interaksi (Kanan Bawah) -->
         <div class="absolute bottom-5 right-5 sm:bottom-8 sm:right-8 flex flex-col items-end gap-3 pointer-events-auto">
-            <!-- Tombol Buka Soal (Muncul saat dekat Gerbang Kuis) -->
             <button id="btn-interact" onclick="openNearbyQuizGate()" class="hidden btn-3d px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-sm sm:text-base shadow-[0_5px_0_#b45309] animate-bounce">
                 ❓ Jawab Soal Gerbang!
             </button>
 
-            <!-- Tombol Lompat Besar -->
             <button id="btn-jump" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-emerald-500/90 active:bg-emerald-400 text-white font-display font-bold text-lg sm:text-xl shadow-[0_6px_0_#065f46] border-4 border-white/50 flex flex-col items-center justify-center active:translate-y-1 transition-all touch-none">
                 <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
                 <span class="text-xs tracking-wider">LOMPAT</span>
@@ -192,7 +191,6 @@
                 <button onclick="closeQuizModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
             </div>
 
-            <!-- Pertanyaan -->
             <div class="my-4 p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 text-center">
                 <span id="quiz-subject-tag" class="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-[11px] uppercase tracking-wider">
                     Mata Pelajaran SD
@@ -202,11 +200,7 @@
                 </p>
             </div>
 
-            <!-- 4 Pilihan Jawaban -->
-            <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <!-- Diisi dinamis lewat JS -->
-            </div>
-
+            <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             <div id="quiz-feedback" class="hidden mt-3 text-center font-bold text-sm py-2 px-3 rounded-xl"></div>
         </div>
     </div>
@@ -226,23 +220,22 @@
 
             <!-- Pilihan Peran: Siswa atau Guru Pemantau -->
             <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 mb-4">
-                <button type="button" id="role-btn-student" onclick="selectUserRole('student')" class="py-2 px-3 rounded-xl bg-sky-500 text-white font-display font-bold text-xs sm:text-sm shadow transition-all">
+                <button type="button" id="role-btn-student" onclick="selectUserRole('student')" class="py-2.5 px-3 rounded-xl bg-sky-500 text-white font-display font-bold text-xs sm:text-sm shadow transition-all">
                     🎒 Masuk Sebagai Siswa
                 </button>
-                <button type="button" id="role-btn-teacher" onclick="selectUserRole('teacher')" class="py-2 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all">
+                <button type="button" id="role-btn-teacher" onclick="selectUserRole('teacher')" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all">
                     👩‍🏫 Guru (Pemantau)
                 </button>
             </div>
 
             <!-- Form Pengaturan Pemain, Kelas, Mata Pelajaran SD & Kode Ruang -->
             <div class="space-y-3 text-left mb-5">
-                <!-- Nama Siswa / Guru -->
                 <div>
                     <label id="label-player-name" class="block text-xs font-bold text-slate-700 mb-1">🧑 Nama Petualang / Siswa:</label>
-                    <input id="input-player-name" type="text" maxlength="18" placeholder="Contoh: Budi Kelas 5A" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border-2 border-slate-200 focus:border-sky-500 focus:bg-white outline-none font-bold text-slate-800 text-sm">
+                    <input id="input-player-name" type="text" maxlength="20" placeholder="Contoh: Budi Kelas 5A" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border-2 border-slate-200 focus:border-sky-500 focus:bg-white outline-none font-bold text-slate-800 text-sm">
                 </div>
 
-                <!-- Pilihan Kelas & Mata Pelajaran SD (2 Kolom Responsif) -->
+                <!-- Pilihan Kelas & Mata Pelajaran SD -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">🎓 Pilih Kelas SD:</label>
@@ -271,20 +264,23 @@
                     </div>
                 </div>
 
-                <!-- Mode Bermain: Solo atau Multiplayer Ruang Kelas -->
-                <div class="p-3 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
+                <!-- Mode Multiplayer Ruang Kelas & Bagikan Kode -->
+                <div class="p-3.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-indigo-900">🌐 Mode Multiplayer Kelas:</span>
-                        <span id="mp-status-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Siap Terhubung</span>
+                        <span class="text-xs font-bold text-indigo-900">🌐 Kode Ruang Kelas (Online):</span>
+                        <span id="mp-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">● Siap Terhubung</span>
                     </div>
-                    <div class="flex gap-2">
-                        <input id="input-room-code" type="text" maxlength="6" placeholder="Kode Ruang (Misal: SD01)" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-indigo-200 focus:border-indigo-500 outline-none font-display font-bold uppercase text-slate-800 text-sm tracking-wider">
-                        <button type="button" onclick="generateRandomRoomCode()" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs shadow">
+                    <div class="flex flex-wrap gap-2">
+                        <input id="input-room-code" type="text" maxlength="6" placeholder="Misal: SD01" class="flex-1 min-w-[110px] px-3 py-2 rounded-xl bg-white border-2 border-indigo-200 focus:border-indigo-500 outline-none font-display font-bold uppercase text-slate-800 text-base tracking-widest text-center">
+                        <button type="button" onclick="generateRandomRoomCode()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow">
                             🎲 Buat Kode
                         </button>
+                        <button type="button" onclick="copyInviteFromLobby()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow">
+                            📤 Bagikan Kode
+                        </button>
                     </div>
-                    <p class="text-[11px] text-indigo-700 font-semibold mt-1.5">
-                        *Bagikan <b>Kode Ruang yang sama</b> kepada semua siswa & guru agar terhubung online dalam satu sesi kelas!
+                    <p id="lobby-room-hint" class="text-[11px] text-indigo-700 font-semibold mt-1.5">
+                        *Siswa memasukkan <b>Kode Ruang</b> dari guru, lalu menunggu guru klik <b>Accept</b>. (Kosongkan kode jika ingin latihan solo).
                     </p>
                 </div>
 
@@ -311,39 +307,56 @@
 
     <!-- MODAL DASBOR PEMANTAUAN GURU REAL-TIME -->
     <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-purple-500 animate-pop overflow-hidden">
-            <!-- Header Dasbor Guru -->
-            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 bg-gradient-to-r from-purple-700 to-indigo-700 text-white">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-2xl">👩‍🏫</div>
-                    <div>
-                        <h3 class="font-display text-lg sm:text-xl font-bold leading-tight">Dasbor Pemantauan Kelas Real-Time</h3>
-                        <p class="text-xs text-purple-200 font-semibold">
-                            Kode Ruang: <span id="td-room-code" class="font-bold text-amber-300 tracking-wider">----</span> • <span id="td-grade-info">Kelas 1–6 SD</span>
-                        </p>
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border-4 border-purple-500 animate-pop overflow-hidden">
+            <!-- Header Dasbor Guru & Kartu Kode Ruang untuk Dibagikan -->
+            <div class="px-5 py-4 bg-gradient-to-r from-purple-700 to-indigo-700 text-white">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-2xl">👩‍🏫</div>
+                        <div>
+                            <h3 class="font-display text-lg sm:text-xl font-bold leading-tight">Dasbor Pemantauan Kelas Real-Time</h3>
+                            <p class="text-xs text-purple-200 font-semibold">
+                                <span id="td-grade-info">Kelas 1–6 SD</span> • Klik <b>Accept</b> saat siswa masuk menggunakan kode ruang
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <button onclick="toggleAppsScriptGuideModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow">
+                            ⚙️ Setup Sheets
+                        </button>
+                        <button onclick="syncAllStudentsToSheet()" class="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold shadow">
+                            ☁️ Kirim ke Sheets
+                        </button>
+                        <button onclick="exportTeacherReport()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold shadow">
+                            📊 Salin Rekap
+                        </button>
+                        <button onclick="toggleTeacherDashboard()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-bold">✕</button>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="copyRoomCode()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">
-                        📋 Salin Kode
-                    </button>
-                    <button onclick="toggleAppsScriptGuideModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow">
-                        ⚙️ Setup Spreadsheet
-                    </button>
-                    <button onclick="syncAllStudentsToSheet()" class="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold shadow">
-                        ☁️ Kirim ke Sheets
-                    </button>
-                    <button onclick="exportTeacherReport()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold shadow">
-                        📊 Salin Rekap Nilai
-                    </button>
-                    <button onclick="toggleTeacherDashboard()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-bold">✕</button>
+
+                <!-- Banner Bagikan Kode Ruang Kelas ke Siswa -->
+                <div class="mt-3 p-3 rounded-2xl bg-white/15 border border-white/25 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold text-purple-100">🔑 KODE RUANG KELAS:</span>
+                        <span id="td-room-code" class="px-3.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-display text-xl sm:text-2xl font-bold tracking-widest shadow">
+                            ----
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="copyRoomCode()" class="px-3.5 py-2 rounded-xl bg-white text-purple-900 hover:bg-purple-50 font-bold text-xs shadow">
+                            📋 Salin Kode
+                        </button>
+                        <button onclick="copyInviteLink()" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs shadow">
+                            🔗 Salin Undangan Siswa
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <!-- Ringkasan Statistik Kelas -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-4 bg-slate-50 border-b border-slate-200">
                 <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-slate-500">👥 Siswa Aktif</div>
+                    <div class="text-[11px] font-bold text-slate-500">👥 Siswa Diterima</div>
                     <div id="td-stat-online" class="font-display text-2xl font-bold text-indigo-600">0</div>
                 </div>
                 <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
@@ -361,7 +374,7 @@
             </div>
 
             <!-- Panel Antrean Persetujuan Siswa Masuk (Waiting Lobby) -->
-            <div id="td-pending-box" class="hidden px-4 py-3 bg-amber-50 border-b-2 border-amber-200">
+            <div id="td-pending-box" class="hidden px-4 py-3 bg-amber-50 border-b-2 border-amber-300">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white font-display font-bold text-xs animate-pulse">
@@ -369,7 +382,7 @@
                         </span>
                         <span class="text-xs font-bold text-amber-900">Siswa menunggu persetujuan guru untuk masuk arena:</span>
                     </div>
-                    <button onclick="acceptAllPendingStudents()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+                    <button onclick="acceptAllPendingStudents()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
                         ✅ Accept Semua Siswa
                     </button>
                 </div>
@@ -393,7 +406,7 @@
                     </thead>
                     <tbody id="td-student-rows" class="divide-y divide-slate-100 font-semibold text-slate-800">
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-400">Menunggu siswa bergabung ke kode ruang ini...</td>
+                            <td colspan="6" class="py-8 text-center text-slate-400">Bagikan Kode Ruang kepada siswa. Saat siswa masuk, klik <b>✅ Accept</b> di atas!</td>
                         </tr>
                     </tbody>
                 </table>
@@ -419,7 +432,7 @@
                 Menunggu Persetujuan Guru
             </h2>
             <p class="text-sm font-semibold text-slate-600 mb-4">
-                Halo <span id="wait-student-name" class="text-sky-600 font-bold">Siswa</span>! Permintaan masuk ke ruang <span id="wait-room-code" class="px-2 py-0.5 rounded-lg bg-purple-100 text-purple-700 font-display font-bold">----</span> sudah terkirim ke Dasbor Guru.
+                Halo <span id="wait-student-name" class="text-sky-600 font-bold">Siswa</span>! Permintaan masuk ke ruang <span id="wait-room-code" class="px-2.5 py-0.5 rounded-lg bg-purple-100 text-purple-700 font-display font-bold tracking-wider">----</span> sudah terkirim ke Dasbor Guru.
             </p>
             <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 text-xs font-bold text-sky-800 mb-5">
                 👩‍🏫 Permainan akan otomatis dimulai begitu guru menekan tombol <b>Accept</b>.
@@ -545,27 +558,61 @@
         </div>
     </div>
 
-    <!-- FIREBASE SDK UNTUK MULTIPLAYER REAL-TIME -->
+    <!-- FIREBASE SDK + SINKRONISASI RUANG KELAS REAL-TIME -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Bridge modul Firebase ke window agar dapat diakses loop animasi Three.js
+        // Bridge sinkronisasi ruang kelas (Firebase Firestore + fallback BroadcastChannel antar-tab browser)
         window.MPBridge = {
             enabled: false,
             db: null,
             auth: null,
-            userId: null,
+            userId: 'user-' + Math.random().toString(36).slice(2, 10),
             appId: typeof __app_id !== 'undefined' ? __app_id : 'obby-kuis-edu-sd',
             roomCode: '',
             unsubscribe: null,
+            bc: null,
+            localRoomState: {},
             remotePlayersData: {},
             lastSyncTime: 0,
 
             async init() {
+                // Siapkan juga BroadcastChannel agar jika guru & siswa membuka di 2 tab browser yang sama tetap langsung terhubung
+                if (typeof BroadcastChannel !== 'undefined') {
+                    this.bc = new BroadcastChannel('obby_kuis_edu_channel');
+                    this.bc.onmessage = (ev) => {
+                        const msg = ev.data;
+                        if (!msg || !this.roomCode || msg.roomCode !== this.roomCode) return;
+
+                        if (msg.type === 'UPSERT_PLAYER') {
+                            this.localRoomState[msg.uid] = {
+                                ...(this.localRoomState[msg.uid] || {}),
+                                ...msg.payload
+                            };
+                            this.mergeAndNotify();
+                        } else if (msg.type === 'ACCEPT_STUDENT') {
+                            if (this.localRoomState[msg.targetUid]) {
+                                this.localRoomState[msg.targetUid].approved = true;
+                                this.localRoomState[msg.targetUid].updatedAt = Date.now();
+                            } else if (msg.targetUid === this.userId) {
+                                this.localRoomState[this.userId] = {
+                                    ...(this.localRoomState[this.userId] || {}),
+                                    approved: true,
+                                    updatedAt: Date.now()
+                                };
+                            }
+                            this.mergeAndNotify();
+                        } else if (msg.type === 'LEAVE_PLAYER') {
+                            delete this.localRoomState[msg.uid];
+                            this.mergeAndNotify();
+                        }
+                    };
+                }
+
                 try {
-                    if (typeof __firebase_config === 'undefined') return;
+                    if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
                     const firebaseConfig = JSON.parse(__firebase_config);
                     const app = initializeApp(firebaseConfig);
                     this.auth = getAuth(app);
@@ -577,272 +624,147 @@
                         await signInAnonymously(this.auth);
                     }
 
-                    this.userId = this.auth.currentUser?.uid || ('siswa-' + Math.random().toString(36).slice(2, 9));
+                    if (this.auth.currentUser?.uid) {
+                        this.userId = this.auth.currentUser.uid;
+                    }
                     this.enabled = true;
                 } catch (err) {
-                    console.warn('Mode offline aktif:', err);
+                    console.warn('Menggunakan mode sinkronisasi lokal/tab:', err);
                     this.enabled = false;
                 }
             },
 
+            mergeAndNotify() {
+                const combined = { ...this.localRoomState, ...this.remotePlayersData };
+                if (typeof window.onRemotePlayersUpdated === 'function') {
+                    window.onRemotePlayersUpdated(combined, this.userId);
+                }
+            },
+
             joinRoom(roomCode, playerName, outfitIndex) {
-                if (!this.enabled || !roomCode) return;
+                if (!roomCode) return;
                 if (this.unsubscribe) {
                     this.unsubscribe();
                     this.unsubscribe = null;
                 }
 
                 this.roomCode = roomCode.toUpperCase().trim();
-                const playersCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`);
+                this.localRoomState = {};
+                this.remotePlayersData = {};
 
-                // Dengarkan perubahan posisi dan skor seluruh siswa di ruang yang sama
-                this.unsubscribe = onSnapshot(playersCol, (snapshot) => {
-                    const updated = {};
-                    snapshot.forEach(docSnap => {
-                        updated[docSnap.id] = docSnap.data();
+                if (this.enabled && this.db) {
+                    const playersCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`);
+                    this.unsubscribe = onSnapshot(playersCol, (snapshot) => {
+                        const updated = {};
+                        snapshot.forEach(docSnap => {
+                            updated[docSnap.id] = docSnap.data();
+                        });
+                        this.remotePlayersData = updated;
+                        this.mergeAndNotify();
+                    }, (error) => {
+                        console.error('Error sinkronisasi ruang:', error);
                     });
-                    this.remotePlayersData = updated;
-                    if (typeof window.onRemotePlayersUpdated === 'function') {
-                        window.onRemotePlayersUpdated(updated, this.userId);
-                    }
-                }, (error) => {
-                    console.error('Error sinkronisasi ruang:', error);
-                });
+                }
 
+                // Kirim status awal saat masuk ruang (siswa: approved = false, guru: approved = true)
                 this.syncMyState(playerName, 0, 2, 0, Math.PI, outfitIndex, 0, 1, false, true);
             },
 
             async acceptStudent(targetUid) {
-                if (!this.enabled || !this.roomCode || !targetUid) return;
-                try {
-                    const targetRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, targetUid);
-                    await setDoc(targetRef, {
-                        approved: true,
-                        updatedAt: Date.now()
-                    }, { merge: true });
-                } catch (e) {
-                    console.error('Gagal menyetujui siswa:', e);
+                if (!this.roomCode || !targetUid) return;
+
+                if (this.localRoomState[targetUid]) {
+                    this.localRoomState[targetUid].approved = true;
+                    this.localRoomState[targetUid].updatedAt = Date.now();
+                }
+                if (this.remotePlayersData[targetUid]) {
+                    this.remotePlayersData[targetUid].approved = true;
+                }
+                this.mergeAndNotify();
+
+                if (this.bc) {
+                    this.bc.postMessage({
+                        type: 'ACCEPT_STUDENT',
+                        roomCode: this.roomCode,
+                        targetUid
+                    });
+                }
+
+                if (this.enabled && this.db) {
+                    try {
+                        const targetRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, targetUid);
+                        await setDoc(targetRef, {
+                            approved: true,
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                    } catch (e) {
+                        console.error('Gagal menyetujui siswa:', e);
+                    }
                 }
             },
 
             async syncMyState(name, x, y, z, rotY, outfit, score, stage, onGround, force = false, extraStats = {}) {
-                if (!this.enabled || !this.roomCode || !this.userId) return;
+                if (!this.roomCode || !this.userId) return;
                 const now = performance.now();
-                if (!force && now - this.lastSyncTime < 140) return; // ~7 update/detik agar mulus dan hemat kuota
+                if (!force && now - this.lastSyncTime < 140) return;
                 this.lastSyncTime = now;
 
-                try {
-                    const playerDocRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, this.userId);
-                    await setDoc(playerDocRef, {
-                        name: name || 'Siswa',
-                        role: extraStats.role || window.userRole || 'student',
-                        approved: extraStats.approved ?? window.isStudentApproved ?? false,
-                        x: Number(x.toFixed(2)),
-                        y: Number(y.toFixed(2)),
-                        z: Number(z.toFixed(2)),
-                        rotY: Number(rotY.toFixed(2)),
-                        outfit: outfit,
-                        score: score,
-                        stage: stage,
-                        gatesCleared: extraStats.gatesCleared ?? window.gatesClearedCount ?? 0,
-                        correctCount: extraStats.correctCount ?? window.correctAnswersCount ?? 0,
-                        wrongCount: extraStats.wrongCount ?? window.wrongAnswersCount ?? 0,
-                        finished: extraStats.finished ?? window.gameFinished ?? false,
-                        onGround: onGround,
-                        updatedAt: Date.now()
-                    }, { merge: true });
-                } catch (e) {
-                    // Abaikan error jaringan sesaat
+                const payload = {
+                    name: name || 'Siswa',
+                    role: extraStats.role || window.userRole || 'student',
+                    approved: window.userRole === 'teacher' ? true : (extraStats.approved ?? window.isStudentApproved ?? false),
+                    x: Number(x.toFixed(2)),
+                    y: Number(y.toFixed(2)),
+                    z: Number(z.toFixed(2)),
+                    rotY: Number(rotY.toFixed(2)),
+                    outfit: outfit,
+                    score: score,
+                    stage: stage,
+                    gatesCleared: extraStats.gatesCleared ?? window.gatesClearedCount ?? 0,
+                    correctCount: extraStats.correctCount ?? window.correctAnswersCount ?? 0,
+                    wrongCount: extraStats.wrongCount ?? window.wrongAnswersCount ?? 0,
+                    finished: extraStats.finished ?? window.gameFinished ?? false,
+                    onGround: onGround,
+                    updatedAt: Date.now()
+                };
+
+                this.localRoomState[this.userId] = payload;
+                this.mergeAndNotify();
+
+                if (this.bc) {
+                    this.bc.postMessage({
+                        type: 'UPSERT_PLAYER',
+                        roomCode: this.roomCode,
+                        uid: this.userId,
+                        payload
+                    });
+                }
+
+                if (this.enabled && this.db) {
+                    try {
+                        const playerDocRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, this.userId);
+                        await setDoc(playerDocRef, payload, { merge: true });
+                    } catch (e) {
+                        // Abaikan gangguan jaringan sesaat
+                    }
                 }
             },
 
             async leaveRoom() {
-                if (!this.enabled || !this.roomCode || !this.userId) return;
-                try {
-                    const playerDocRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, this.userId);
-                    await deleteDoc(playerDocRef);
-                } catch (e) {}
-            }
-        };
-// ... existing code ... -->
-        let myPlayerName = 'Petualang SD';
-        let myRoomCode = '';
-        let googleSheetWebAppUrl = 'https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec';
-        window.userRole = 'student'; // 'student' | 'teacher'
-        window.isStudentApproved = false;
-        window.gatesClearedCount = 0;
-        window.correctAnswersCount = 0;
-        window.wrongAnswersCount = 0;
-        let latestClassroomStudents = [];
-        let latestPendingStudents = [];
-// ... existing code ... -->
-        window.onRemotePlayersUpdated = function(allPlayers, myUid) {
-            const now = Date.now();
-            const activeEntries = [];
-
-            Object.entries(allPlayers).forEach(([uid, pData]) => {
-                // Abaikan data pemain yang sudah tidak aktif > 35 detik
-                if (pData.updatedAt && now - pData.updatedAt > 35000 && uid !== myUid) {
-                    if (remoteAvatars[uid]) {
-                        scene.remove(remoteAvatars[uid].root);
-                        delete remoteAvatars[uid];
-                    }
-                    return;
+                if (!this.roomCode || !this.userId) return;
+                if (this.bc) {
+                    this.bc.postMessage({
+                        type: 'LEAVE_PLAYER',
+                        roomCode: this.roomCode,
+                        uid: this.userId
+                    });
                 }
-
-                activeEntries.push({ uid, ...pData });
-
-                // Cek apakah siswa ini sendiri baru saja di-Accept oleh guru
-                if (uid === myUid) {
-                    if (window.userRole === 'student' && myRoomCode && pData.approved === true && !window.isStudentApproved) {
-                        window.isStudentApproved = true;
-                        gameStarted = true;
-                        document.getElementById('waiting-approval-modal').classList.add('hidden');
-                        showToast('✅ Guru telah menyetujui! Selamat bermain!');
-                    }
-                    return; // Diri sendiri dirender oleh avatar utama
+                if (this.enabled && this.db) {
+                    try {
+                        const playerDocRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, this.userId);
+                        await deleteDoc(playerDocRef);
+                    } catch (e) {}
                 }
-
-                // Jika pengguna tersebut adalah guru pemantau atau belum di-Accept, jangan tampilkan avatarnya di arena 3D
-                if (pData.role === 'teacher' || !pData.approved) {
-                    if (remoteAvatars[uid]) {
-                        scene.remove(remoteAvatars[uid].root);
-                        delete remoteAvatars[uid];
-                    }
-                    return;
-                }
-
-                if (!remoteAvatars[uid]) {
-                    spawnRemoteAvatar(uid, pData);
-                } else {
-                    const ra = remoteAvatars[uid];
-                    ra.targetPos.set(pData.x || 0, pData.y || 2, pData.z || 0);
-                    ra.targetRotY = pData.rotY || Math.PI;
-                    ra.onGround = pData.onGround !== false;
-                    const pal = OUTFIT_PALETTES[(pData.outfit || 0) % OUTFIT_PALETTES.length];
-                    ra.shirtMat.color.setHex(pal.shirt);
-                    ra.pantsMat.color.setHex(pal.pants);
-                    ra.skinMat.color.setHex(pal.skin);
-                }
-            });
-
-            // Hapus avatar pemain yang sudah keluar ruang
-            Object.keys(remoteAvatars).forEach(uid => {
-                if (!allPlayers[uid]) {
-                    scene.remove(remoteAvatars[uid].root);
-                    delete remoteAvatars[uid];
-                }
-            });
-
-            // Pisahkan siswa yang menunggu persetujuan (pending) vs siswa yang sudah diterima (approved)
-            const allStudents = activeEntries.filter(p => p.role !== 'teacher');
-            const pendingStudents = allStudents.filter(p => !p.approved);
-            const approvedStudents = allStudents.filter(p => p.approved === true);
-
-            latestPendingStudents = pendingStudents;
-            approvedStudents.sort((a, b) => (b.score || 0) - (a.score || 0));
-            latestClassroomStudents = approvedStudents;
-
-            // Render Antrean Persetujuan Guru
-            const pendingBox = document.getElementById('td-pending-box');
-            const pendingList = document.getElementById('td-pending-list');
-            document.getElementById('td-pending-count').textContent = pendingStudents.length;
-
-            if (pendingStudents.length > 0) {
-                pendingBox.classList.remove('hidden');
-                pendingList.innerHTML = pendingStudents.map(s => `
-                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border-2 border-amber-300 shadow-sm">
-                        <span class="font-bold text-slate-800 text-xs">🎒 ${s.name || 'Siswa'}</span>
-                        <button onclick="acceptSingleStudent('${s.uid}', '${(s.name || 'Siswa').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm">
-                            ✅ Accept
-                        </button>
-                    </div>
-                `).join('');
-            } else {
-                pendingBox.classList.add('hidden');
-                pendingList.innerHTML = '';
-            }
-
-            document.getElementById('player-count').textContent = approvedStudents.length;
-            const listEl = document.getElementById('leaderboard-list');
-            listEl.innerHTML = approvedStudents.map((p, idx) => {
-                const isMe = p.uid === myUid;
-                const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '🏃'));
-                return `
-                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl ${isMe ? 'bg-amber-500/25 border border-amber-400/50' : 'bg-white/10'}">
-                        <div class="truncate pr-2 font-bold">
-                            <span>${medal}</span>
-                            <span class="${isMe ? 'text-amber-300' : 'text-white'}">${p.name || 'Siswa'}</span>
-                        </div>
-                        <span class="font-display font-bold text-emerald-400 shrink-0">${p.score || 0}</span>
-                    </div>
-                `;
-            }).join('');
-
-            // Perbarui Tabel Dasbor Pemantauan Guru Real-Time (Hanya siswa yang sudah di-Accept)
-            const finishedCount = approvedStudents.filter(s => s.finished).length;
-            const totalScore = approvedStudents.reduce((acc, s) => acc + (s.score || 0), 0);
-            const totalCorrect = approvedStudents.reduce((acc, s) => acc + (s.correctCount || 0), 0);
-            const avgScore = approvedStudents.length ? Math.round(totalScore / approvedStudents.length) : 0;
-
-            document.getElementById('td-stat-online').textContent = approvedStudents.length;
-            document.getElementById('td-stat-finished').textContent = finishedCount;
-            document.getElementById('td-stat-avg').textContent = avgScore;
-            document.getElementById('td-stat-correct').textContent = totalCorrect;
-
-            const tbody = document.getElementById('td-student-rows');
-            if (approvedStudents.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada siswa yang di-Accept di ruang <b>${myRoomCode}</b>.</td></tr>`;
-            } else {
-                tbody.innerHTML = approvedStudents.map((s, idx) => {
-                    const statusBadge = s.finished
-                        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">🏆 Selesai</span>`
-                        : `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">🏃 Aktif Bermain</span>`;
-                    return `
-                        <tr class="hover:bg-slate-50">
-                            <td class="py-2.5 px-3 font-bold">${idx + 1}. ${s.name || 'Siswa'}</td>
-                            <td class="py-2.5 px-3 text-center">Pos ${s.stage || 1} / 4</td>
-                            <td class="py-2.5 px-3 text-center">🔓 ${s.gatesCleared || 0} / 4</td>
-                            <td class="py-2.5 px-3 text-center">
-                                <span class="text-emerald-600 font-bold">${s.correctCount || 0}✓</span> / 
-                                <span class="text-rose-500 font-bold">${s.wrongCount || 0}✗</span>
-                            </td>
-                            <td class="py-2.5 px-3 text-center font-display font-bold text-amber-600">${s.score || 0}</td>
-                            <td class="py-2.5 px-3 text-right">${statusBadge}</td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-        };
-
-        async function acceptSingleStudent(uid, studentName) {
-            if (!window.MPBridge) return;
-            await window.MPBridge.acceptStudent(uid);
-            showToast(`✅ ${studentName} telah diterima masuk!`);
-        }
-
-        async function acceptAllPendingStudents() {
-            if (!window.MPBridge || latestPendingStudents.length === 0) return;
-            const count = latestPendingStudents.length;
-            await Promise.all(latestPendingStudents.map(s => window.MPBridge.acceptStudent(s.uid)));
-            showToast(`✅ ${count} siswa diterima masuk ke arena!`);
-        }
-
-        function cancelWaitingLobby() {
-            if (window.MPBridge) window.MPBridge.leaveRoom();
-            window.isStudentApproved = false;
-            gameStarted = false;
-            document.getElementById('waiting-approval-modal').classList.add('hidden');
-            document.getElementById('start-modal').classList.remove('hidden');
-        }
-            },
-
-            async leaveRoom() {
-                if (!this.enabled || !this.roomCode || !this.userId) return;
-                try {
-                    const playerDocRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, this.userId);
-                    await deleteDoc(playerDocRef);
-                } catch (e) {}
             }
         };
 
@@ -929,7 +851,6 @@
                 return matchGrade && matchSubj;
             });
 
-            // Jika kombinasi kelas & mapel tertentu jumlah soalnya kurang dari 4, lengkapi dengan soal dari kelas yang sama agar 4 gerbang tetap unik
             if (pool.length < 4 && gradeKey !== 'ALL') {
                 const sameGradeExtras = SD_QUESTION_BANK.filter(item => item.grade === gradeKey && !pool.includes(item));
                 pool.push(...sameGradeExtras);
@@ -938,7 +859,6 @@
                 pool = [...SD_QUESTION_BANK];
             }
 
-            // Acak urutan soal agar setiap ronde selalu bervariasi
             for (let i = pool.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -1034,7 +954,7 @@
 
         /**
          * ============================================================================
-         * 3. STATE GAME & KONTROL INPUT (JOYSTICK + KEYBOARD + KAMERA 360)
+         * 3. STATE GAME, MULTIPLAYER, PERSETUJUAN GURU & SPREADSHEET
          * ============================================================================
          */
         let gameStarted = false;
@@ -1048,10 +968,116 @@
         let myRoomCode = '';
         let googleSheetWebAppUrl = 'https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec';
         window.userRole = 'student'; // 'student' | 'teacher'
+        window.isStudentApproved = false;
         window.gatesClearedCount = 0;
         window.correctAnswersCount = 0;
         window.wrongAnswersCount = 0;
         let latestClassroomStudents = [];
+        let latestPendingStudents = [];
+
+        function copyTextFallback(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+        }
+
+        function generateRandomRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            document.getElementById('input-room-code').value = code;
+            return code;
+        }
+
+        function copyRoomCode() {
+            const code = myRoomCode || document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (!code) {
+                showToast('⚠️ Buat atau isi Kode Ruang terlebih dahulu!');
+                return;
+            }
+            copyTextFallback(code);
+            showToast(`📋 Kode Ruang "${code}" Disalin! Bagikan ke siswa.`);
+        }
+
+        function buildStudentInviteText(code) {
+            const baseUrl = window.location.href.split('?')[0];
+            const inviteUrl = `${baseUrl}?room=${encodeURIComponent(code)}`;
+            return `🎮 Ayo bergabung ke Game Edukasi Obby Kuis 3D!\n🔑 Kode Ruang Kelas: ${code}\n🔗 Link Langsung: ${inviteUrl}`;
+        }
+
+        function copyInviteFromLobby() {
+            let code = document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (!code) {
+                code = generateRandomRoomCode();
+            }
+            copyTextFallback(buildStudentInviteText(code));
+            showToast(`📤 Undangan & Kode "${code}" Disalin! Siap ditempel ke WA/Grup Kelas.`);
+        }
+
+        function copyInviteLink() {
+            const code = myRoomCode || document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (!code) return;
+            copyTextFallback(buildStudentInviteText(code));
+            showToast(`🔗 Link & Kode Ruang "${code}" Disalin untuk Siswa!`);
+        }
+
+        function selectUserRole(role) {
+            window.userRole = role;
+            const btnStudent = document.getElementById('role-btn-student');
+            const btnTeacher = document.getElementById('role-btn-teacher');
+            const labelName = document.getElementById('label-player-name');
+            const inputName = document.getElementById('input-player-name');
+            const btnEnter = document.getElementById('btn-enter-world');
+            const hint = document.getElementById('lobby-room-hint');
+
+            if (role === 'teacher') {
+                btnTeacher.className = 'py-2.5 px-3 rounded-xl bg-purple-600 text-white font-display font-bold text-xs sm:text-sm shadow transition-all';
+                btnStudent.className = 'py-2.5 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all';
+                labelName.textContent = '👩‍🏫 Nama Guru / Wali Kelas:';
+                inputName.placeholder = 'Contoh: Ibu Siti (Guru Kelas 5)';
+                btnEnter.innerHTML = '<span>📊</span> BUKA RUANG & PANTAU SISWA';
+                hint.innerHTML = '*Klik <b>Buat Kode</b> lalu <b>Bagikan Kode</b> kepada siswa. Siswa yang masuk akan muncul di Dasbor Guru untuk Anda klik <b>Accept</b>.';
+                if (!document.getElementById('input-room-code').value.trim()) {
+                    generateRandomRoomCode();
+                }
+            } else {
+                btnStudent.className = 'py-2.5 px-3 rounded-xl bg-sky-500 text-white font-display font-bold text-xs sm:text-sm shadow transition-all';
+                btnTeacher.className = 'py-2.5 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all';
+                labelName.textContent = '🧑 Nama Petualang / Siswa:';
+                inputName.placeholder = 'Contoh: Budi Kelas 5A';
+                btnEnter.innerHTML = '<span>▶</span> MASUK DUNIA OBBY';
+                hint.innerHTML = '*Masukkan <b>Kode Ruang</b> yang dibagikan guru, lalu tunggu guru menekan tombol <b>Accept</b>.';
+            }
+        }
+
+        function toggleTeacherDashboard() {
+            const modal = document.getElementById('teacher-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        async function acceptSingleStudent(uid, studentName) {
+            if (!window.MPBridge) return;
+            await window.MPBridge.acceptStudent(uid);
+            showToast(`✅ ${studentName} telah diterima masuk ke arena!`);
+        }
+
+        async function acceptAllPendingStudents() {
+            if (!window.MPBridge || latestPendingStudents.length === 0) return;
+            const count = latestPendingStudents.length;
+            await Promise.all(latestPendingStudents.map(s => window.MPBridge.acceptStudent(s.uid)));
+            showToast(`✅ ${count} siswa diterima masuk ke arena!`);
+        }
+
+        function cancelWaitingLobby() {
+            if (window.MPBridge) window.MPBridge.leaveRoom();
+            window.isStudentApproved = false;
+            gameStarted = false;
+            document.getElementById('waiting-approval-modal').classList.add('hidden');
+            document.getElementById('start-modal').classList.remove('hidden');
+        }
 
         function toggleAppsScriptGuideModal() {
             const modal = document.getElementById('appscript-modal');
@@ -1069,19 +1095,14 @@
 
         function copyAppsScriptCode() {
             const codeText = document.getElementById('appscript-code-block').innerText;
-            const temp = document.createElement('textarea');
-            temp.value = codeText;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
+            copyTextFallback(codeText);
             showToast('📋 Kode Google Apps Script Disalin!');
         }
 
         async function postDataToGoogleSheet(payload, showBanner = true) {
             const url = (googleSheetWebAppUrl || document.getElementById('input-gsheet-url').value || '').trim();
             if (!url) {
-                if (showBanner) showToast('⚠️ URL Apps Script belum diisi! Klik Setup Spreadsheet.');
+                if (showBanner) showToast('⚠️ URL Apps Script belum diisi!');
                 return false;
             }
             try {
@@ -1154,37 +1175,6 @@
             await postDataToGoogleSheet(records, true);
         }
 
-        function selectUserRole(role) {
-            window.userRole = role;
-            const btnStudent = document.getElementById('role-btn-student');
-            const btnTeacher = document.getElementById('role-btn-teacher');
-            const labelName = document.getElementById('label-player-name');
-            const inputName = document.getElementById('input-player-name');
-            const btnEnter = document.getElementById('btn-enter-world');
-
-            if (role === 'teacher') {
-                btnTeacher.className = 'py-2 px-3 rounded-xl bg-purple-600 text-white font-display font-bold text-xs sm:text-sm shadow transition-all';
-                btnStudent.className = 'py-2 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all';
-                labelName.textContent = '👩‍🏫 Nama Guru / Wali Kelas:';
-                inputName.placeholder = 'Contoh: Ibu Siti (Guru Kelas 5)';
-                btnEnter.innerHTML = '<span>📊</span> BUKA RUANG & PANTAU SISWA';
-                if (!document.getElementById('input-room-code').value.trim()) {
-                    generateRandomRoomCode();
-                }
-            } else {
-                btnStudent.className = 'py-2 px-3 rounded-xl bg-sky-500 text-white font-display font-bold text-xs sm:text-sm shadow transition-all';
-                btnTeacher.className = 'py-2 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all';
-                labelName.textContent = '🧑 Nama Petualang / Siswa:';
-                inputName.placeholder = 'Contoh: Budi Kelas 5A';
-                btnEnter.innerHTML = '<span>▶</span> MASUK DUNIA OBBY';
-            }
-        }
-
-        function toggleTeacherDashboard() {
-            const modal = document.getElementById('teacher-modal');
-            modal.classList.toggle('hidden');
-        }
-
         function exportTeacherReport() {
             const lines = [
                 `LAPORAN HASIL BELAJAR - OBBY KUIS EDU 3D`,
@@ -1197,12 +1187,7 @@
                 lines.push(`${i + 1}. ${s.name} | Pos ${s.stage || 1}/4 | ${s.gatesCleared || 0}/4 | ${s.correctCount || 0} | ${s.wrongCount || 0} | ${s.score || 0} | ${status}`);
             });
 
-            const temp = document.createElement('textarea');
-            temp.value = lines.join('\n');
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
+            copyTextFallback(lines.join('\n'));
             showToast('📊 Rekap Nilai Siswa Disalin ke Clipboard!');
         }
 
@@ -1229,7 +1214,6 @@
             }
         });
 
-        // Setup Virtual Joystick & Jump Button
         function setupTouchControls() {
             const zone = document.getElementById('joystick-zone');
             const knob = document.getElementById('joystick-knob');
@@ -1285,7 +1269,6 @@
             });
             zone.addEventListener('touchcancel', resetJoystick);
 
-            // Tombol Lompat Sentuh
             jumpBtn.addEventListener('touchstart', (e) => {
                 e.preventDefault();
                 inputState.jumpPressed = true;
@@ -1307,13 +1290,12 @@
         let avatar = null;
         let oceanMesh = null;
         let oceanGeo = null;
-        let platforms = [];      // { mesh, minX, maxX, minZ, maxZ, topY, isMoving, moveAxis, moveRange, basePos, speed, phase }
-        let checkpoints = [];    // { mesh, x, y, z, stageNum, activated }
-        let quizGates = [];      // { group, doorMesh, x, y, z, width, height, qIndex, unlocked }
-        let coins = [];          // { mesh, collected }
+        let platforms = [];
+        let checkpoints = [];
+        let quizGates = [];
+        let coins = [];
         let finishPad = null;
 
-        // Fisika Karakter Petualang
         const playerPhysics = {
             pos: new THREE.Vector3(0, 2, 0),
             vel: new THREE.Vector3(0, 0, 0),
@@ -1323,7 +1305,6 @@
             walkCycle: 0
         };
 
-        // Kamera Third-Person 360 Derajat
         const camOrbit = {
             yaw: 0,
             pitch: 0.36,
@@ -1334,7 +1315,6 @@
             touchId: null
         };
 
-        // Generator Tekstur PBR Realistik (Albedo + Bump/Roughness Map)
         function createPBRSurfaceMaterial(hexColor, style = 'stone', repeatX = 1, repeatY = 1) {
             const size = 256;
             const albedoCanvas = document.createElement('canvas');
@@ -1354,7 +1334,6 @@
             bctx.fillRect(0, 0, size, size);
 
             if (style === 'grass') {
-                // Serat rumput & tanah alami
                 for (let i = 0; i < 4500; i++) {
                     const x = Math.random() * size;
                     const y = Math.random() * size;
@@ -1370,7 +1349,6 @@
                     bctx.fillRect(x, y, 2, 3);
                 }
             } else if (style === 'wood') {
-                // Serat kayu papan
                 for (let y = 0; y < size; y += 3) {
                     const shade = Math.sin(y * 0.18) * 18 + (Math.random() - 0.5) * 14;
                     actx.fillStyle = shade > 0 ? `rgba(255,235,205,${shade / 160})` : `rgba(45,20,5,${-shade / 130})`;
@@ -1378,7 +1356,6 @@
                     bctx.fillStyle = `rgb(${128 + shade}, ${128 + shade}, ${128 + shade})`;
                     bctx.fillRect(0, y, size, 3);
                 }
-                // Sambungan papan & paku
                 [0, 64, 128, 192].forEach(py => {
                     actx.fillStyle = 'rgba(25,12,4,0.45)';
                     actx.fillRect(0, py, size, 2);
@@ -1386,7 +1363,6 @@
                     bctx.fillRect(0, py, size, 2);
                 });
             } else if (style === 'marble') {
-                // Urat marmer halus & kilau
                 for (let i = 0; i < 24; i++) {
                     actx.strokeStyle = 'rgba(255,255,255,0.22)';
                     actx.lineWidth = 1 + Math.random() * 2.5;
@@ -1402,7 +1378,6 @@
                     actx.stroke();
                 }
             } else {
-                // Batu alam / beton bertekstur mineral
                 for (let i = 0; i < 3200; i++) {
                     const x = Math.random() * size;
                     const y = Math.random() * size;
@@ -1418,7 +1393,6 @@
                     bctx.arc(x, y, r, 0, Math.PI * 2);
                     bctx.fill();
                 }
-                // Garis bevel tepi batu
                 actx.strokeStyle = 'rgba(255,255,255,0.2)';
                 actx.lineWidth = 5;
                 actx.strokeRect(2, 2, size - 4, size - 4);
@@ -1459,7 +1433,6 @@
             renderer.toneMappingExposure = 1.08;
             container.appendChild(renderer.domElement);
 
-            // Kubah Langit Gradien Realistik & Matahari
             const skyCanvas = document.createElement('canvas');
             skyCanvas.width = 32;
             skyCanvas.height = 256;
@@ -1479,7 +1452,6 @@
             );
             scene.add(skyDome);
 
-            // Piringan Matahari Bercahaya
             const sunSphere = new THREE.Mesh(
                 new THREE.SphereGeometry(9, 24, 24),
                 new THREE.MeshBasicMaterial({ color: 0xfffbeb, fog: false })
@@ -1487,7 +1459,6 @@
             sunSphere.position.set(75, 110, -160);
             scene.add(sunSphere);
 
-            // Pencahayaan PBR Tiga Titik (Hemisphere + Matahari + Rim Light)
             const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e3a8a, 0.72);
             scene.add(hemi);
 
@@ -1506,7 +1477,6 @@
             sun.shadow.camera.bottom = -d;
             scene.add(sun);
 
-            // Permukaan Air Laut Dinamis Bergelombang
             oceanGeo = new THREE.PlaneGeometry(520, 520, 64, 64);
             oceanGeo.rotateX(-Math.PI / 2);
             const oceanMat = new THREE.MeshStandardMaterial({
@@ -1514,18 +1484,15 @@
                 emissive: 0x0c4a6e,
                 emissiveIntensity: 0.25,
                 roughness: 0.18,
-                metalness: 0.65,
-                flatShading: false
+                metalness: 0.65
             });
             oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
             oceanMesh.position.y = -13;
             oceanMesh.receiveShadow = true;
             scene.add(oceanMesh);
 
-            // Pulau-Pulau Tebing Batu & Pepohonan Rindang di Sekitar Jalur Obby
             buildScenicCliffs();
 
-            // Awan Volumetrik Halus (Gugusan Bola Berlapis)
             const cloudMat = new THREE.MeshStandardMaterial({
                 color: 0xffffff,
                 roughness: 0.95,
@@ -1559,7 +1526,6 @@
             });
         }
 
-        // Dekorasi Tebing Batu & Pohon Rindang di Kiri-Kanan Lautan
         function buildScenicCliffs() {
             const rockMat = createPBRSurfaceMaterial('#475569', 'stone', 2, 2);
             const grassTopMat = createPBRSurfaceMaterial('#15803d', 'grass', 2, 2);
@@ -1584,7 +1550,6 @@
                 cap.receiveShadow = true;
                 cliffGroup.add(cap);
 
-                // 2 Pohon Rindang di atas tebing
                 for (let t = 0; t < 2; t++) {
                     const tx = (t === 0 ? -1.8 : 2.0);
                     const tz = (t === 0 ? 1.2 : -1.5);
@@ -1606,12 +1571,11 @@
             });
         }
 
-        // Karakter Avatar Petualang Realistik & Proporsional
         const OUTFIT_PALETTES = [
-            { shirt: 0x1d4ed8, pants: 0x1e293b, skin: 0xf1c27d }, // Jaket Biru Laut & Celana Gelap
-            { shirt: 0xb91c1c, pants: 0x292524, skin: 0xe0ac69 }, // Petualang Merah Marun
-            { shirt: 0x047857, pants: 0x334155, skin: 0xffdbac }, // Penjelajah Hutan Zamrud
-            { shirt: 0xd97706, pants: 0x1e1b4b, skin: 0xc68642 }  // Ekspedisi Emas
+            { shirt: 0x1d4ed8, pants: 0x1e293b, skin: 0xf1c27d },
+            { shirt: 0xb91c1c, pants: 0x292524, skin: 0xe0ac69 },
+            { shirt: 0x047857, pants: 0x334155, skin: 0xffdbac },
+            { shirt: 0xd97706, pants: 0x1e1b4b, skin: 0xc68642 }
         ];
         let outfitIdx = 0;
 
@@ -1625,27 +1589,23 @@
             const bootMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.65 });
             const packMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75 });
 
-            // Badan Utama & Jaket Petualang
             const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.38, 1.18, 16), shirtMat);
             torso.scale.set(1.15, 1, 0.75);
             torso.position.y = 1.56;
             torso.castShadow = true;
             root.add(torso);
 
-            // Ransel Petualang di Punggung
             const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.36), packMat);
             backpack.position.set(0, 1.62, 0.38);
             backpack.castShadow = true;
             root.add(backpack);
 
-            // Kepala Proporsional
             const head = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 24), skinMat);
             head.scale.set(0.95, 1.05, 0.98);
             head.position.y = 2.58;
             head.castShadow = true;
             root.add(head);
 
-            // Mata & Alis Ekspresif
             const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
             const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
             [-0.14, 0.14].forEach(ex => {
@@ -1658,7 +1618,6 @@
                 root.add(pupil);
             });
 
-            // Topi Safari Petualang Realistik
             const hatMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.75 });
             const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.06, 24), hatMat);
             hatBrim.position.y = 2.86;
@@ -1670,7 +1629,6 @@
             hatCrown.castShadow = true;
             root.add(hatCrown);
 
-            // Lengan & Kaki dengan Sendi Halus serta Sepatu Bot
             const createLimb = (radius, length, mat, px, py, withBoot = false) => {
                 const pivot = new THREE.Group();
                 pivot.position.set(px, py, 0);
@@ -1709,15 +1667,12 @@
             avatar.pantsMat.color.setHex(pal.pants);
             avatar.skinMat.color.setHex(pal.skin);
             showToast('👕 Kostum Petualang Diganti!');
-            if (window.MPBridge) {
+            if (window.MPBridge && myRoomCode) {
                 window.MPBridge.syncMyState(myPlayerName, playerPhysics.pos.x, playerPhysics.pos.y, playerPhysics.pos.z, playerPhysics.rotY, outfitIdx, eduScore, currentStage, playerPhysics.onGround, true);
             }
         }
 
-        // ============================================================================
-        // RENDER AVATAR & LABEL NAMA PEMAIN MULTIPLAYER LAINNYA
-        // ============================================================================
-        const remoteAvatars = {}; // uid -> { root, leftArm, rightArm, leftLeg, rightLeg, shirtMat, pantsMat, skinMat, targetPos, targetRotY, onGround, walkCycle }
+        const remoteAvatars = {};
 
         function createNameTagSprite(text) {
             const canvas = document.createElement('canvas');
@@ -1817,13 +1772,13 @@
             };
         }
 
+        // Pembaruan Daftar Siswa & Antrean Persetujuan Guru Real-Time
         window.onRemotePlayersUpdated = function(allPlayers, myUid) {
             const now = Date.now();
             const activeEntries = [];
 
             Object.entries(allPlayers).forEach(([uid, pData]) => {
-                // Abaikan data pemain yang sudah tidak aktif > 35 detik
-                if (pData.updatedAt && now - pData.updatedAt > 35000 && uid !== myUid) {
+                if (pData.updatedAt && now - pData.updatedAt > 45000 && uid !== myUid) {
                     if (remoteAvatars[uid]) {
                         scene.remove(remoteAvatars[uid].root);
                         delete remoteAvatars[uid];
@@ -1833,10 +1788,19 @@
 
                 activeEntries.push({ uid, ...pData });
 
-                if (uid === myUid) return; // Diri sendiri dirender oleh avatar utama
+                // Cek apakah siswa ini sendiri baru saja di-Accept oleh guru
+                if (uid === myUid) {
+                    if (window.userRole === 'student' && myRoomCode && pData.approved === true && !window.isStudentApproved) {
+                        window.isStudentApproved = true;
+                        gameStarted = true;
+                        document.getElementById('waiting-approval-modal').classList.add('hidden');
+                        showToast('✅ Guru telah menyetujui! Selamat bermain!');
+                    }
+                    return;
+                }
 
-                // Jika pengguna tersebut adalah guru pemantau, jangan tampilkan avatarnya menghalangi lintasan siswa
-                if (pData.role === 'teacher') {
+                // Jangan tampilkan avatar guru atau siswa yang belum di-Accept di arena 3D
+                if (pData.role === 'teacher' || !pData.approved) {
                     if (remoteAvatars[uid]) {
                         scene.remove(remoteAvatars[uid].root);
                         delete remoteAvatars[uid];
@@ -1858,7 +1822,6 @@
                 }
             });
 
-            // Hapus avatar pemain yang sudah keluar ruang
             Object.keys(remoteAvatars).forEach(uid => {
                 if (!allPlayers[uid]) {
                     scene.remove(remoteAvatars[uid].root);
@@ -1866,14 +1829,47 @@
                 }
             });
 
-            // Filter khusus peserta siswa untuk papan skor & pemantauan guru
-            const studentEntries = activeEntries.filter(p => p.role !== 'teacher');
-            studentEntries.sort((a, b) => (b.score || 0) - (a.score || 0));
-            latestClassroomStudents = studentEntries;
+            const allStudents = activeEntries.filter(p => p.role !== 'teacher');
+            const pendingStudents = allStudents.filter(p => !p.approved);
+            const approvedStudents = allStudents.filter(p => p.approved === true);
 
-            document.getElementById('player-count').textContent = studentEntries.length;
+            latestPendingStudents = pendingStudents;
+            approvedStudents.sort((a, b) => (b.score || 0) - (a.score || 0));
+            latestClassroomStudents = approvedStudents;
+
+            // Update Badge Antrean pada Tombol Guru di HUD Atas
+            const hudPendingBadge = document.getElementById('hud-pending-badge');
+            if (pendingStudents.length > 0) {
+                hudPendingBadge.textContent = pendingStudents.length;
+                hudPendingBadge.classList.remove('hidden');
+            } else {
+                hudPendingBadge.classList.add('hidden');
+            }
+
+            // Render Antrean Persetujuan Guru di Dasbor Guru
+            const pendingBox = document.getElementById('td-pending-box');
+            const pendingList = document.getElementById('td-pending-list');
+            document.getElementById('td-pending-count').textContent = pendingStudents.length;
+
+            if (pendingStudents.length > 0) {
+                pendingBox.classList.remove('hidden');
+                pendingList.innerHTML = pendingStudents.map(s => `
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border-2 border-amber-300 shadow-sm">
+                        <span class="font-bold text-slate-800 text-xs">🎒 ${s.name || 'Siswa'}</span>
+                        <button onclick="acceptSingleStudent('${s.uid}', '${(s.name || 'Siswa').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm">
+                            ✅ Accept
+                        </button>
+                    </div>
+                `).join('');
+            } else {
+                pendingBox.classList.add('hidden');
+                pendingList.innerHTML = '';
+            }
+
+            // Update Papan Pemain Aktif di Arena
+            document.getElementById('player-count').textContent = approvedStudents.length;
             const listEl = document.getElementById('leaderboard-list');
-            listEl.innerHTML = studentEntries.map((p, idx) => {
+            listEl.innerHTML = approvedStudents.map((p, idx) => {
                 const isMe = p.uid === myUid;
                 const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '🏃'));
                 return `
@@ -1888,21 +1884,21 @@
             }).join('');
 
             // Perbarui Tabel Dasbor Pemantauan Guru Real-Time
-            const finishedCount = studentEntries.filter(s => s.finished).length;
-            const totalScore = studentEntries.reduce((acc, s) => acc + (s.score || 0), 0);
-            const totalCorrect = studentEntries.reduce((acc, s) => acc + (s.correctCount || 0), 0);
-            const avgScore = studentEntries.length ? Math.round(totalScore / studentEntries.length) : 0;
+            const finishedCount = approvedStudents.filter(s => s.finished).length;
+            const totalScore = approvedStudents.reduce((acc, s) => acc + (s.score || 0), 0);
+            const totalCorrect = approvedStudents.reduce((acc, s) => acc + (s.correctCount || 0), 0);
+            const avgScore = approvedStudents.length ? Math.round(totalScore / approvedStudents.length) : 0;
 
-            document.getElementById('td-stat-online').textContent = studentEntries.length;
+            document.getElementById('td-stat-online').textContent = approvedStudents.length;
             document.getElementById('td-stat-finished').textContent = finishedCount;
             document.getElementById('td-stat-avg').textContent = avgScore;
             document.getElementById('td-stat-correct').textContent = totalCorrect;
 
             const tbody = document.getElementById('td-student-rows');
-            if (studentEntries.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada siswa masuk ke ruang <b>${myRoomCode}</b>. Bagikan kode ruang ini kepada siswa!</td></tr>`;
+            if (approvedStudents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Bagikan kode ruang <b>${myRoomCode}</b> kepada siswa. Saat siswa login, klik <b>✅ Accept</b> di atas!</td></tr>`;
             } else {
-                tbody.innerHTML = studentEntries.map((s, idx) => {
+                tbody.innerHTML = approvedStudents.map((s, idx) => {
                     const statusBadge = s.finished
                         ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">🏆 Selesai</span>`
                         : `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">🏃 Aktif Bermain</span>`;
@@ -1923,7 +1919,6 @@
             }
         };
 
-        // Helper Membuat Platform Obby dengan Material PBR Realistik & Pinggiran Tebing
         function addPlatform(x, y, z, w, h, d, colorHex, opts = {}) {
             const style = opts.style || 'stone';
             const topMat = createPBRSurfaceMaterial(colorHex, style, Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(d / 3)));
@@ -1956,7 +1951,6 @@
             return pObj;
         }
 
-        // Helper Membuat Bendera Checkpoint Realistik
         function addCheckpoint(x, y, z, stageNum) {
             const group = new THREE.Group();
             const pad = new THREE.Mesh(
@@ -1988,13 +1982,11 @@
             checkpoints.push({ group, flagMat, x, y: y + 0.5, z, stageNum, activated: stageNum === 1 });
         }
 
-        // Helper Membuat Gerbang Kuis 3D (Pilar Batu Kuno & Medan Energi Kaca)
         function addQuizGate(x, y, z, width, qIndex) {
             const group = new THREE.Group();
             const pillarMat = createPBRSurfaceMaterial('#334155', 'stone', 1, 3);
             const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.25 });
 
-            // 2 Pilar Batu & Ornamen Emas
             [-width / 2 - 0.35, width / 2 + 0.35].forEach(px => {
                 const p = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.5, 0.8), pillarMat);
                 p.position.set(px, 2.25, 0);
@@ -2007,13 +1999,11 @@
                 group.add(cap);
             });
 
-            // Palang Atas Gerbang
             const topBar = new THREE.Mesh(new THREE.BoxGeometry(width + 1.5, 0.72, 0.9), pillarMat);
             topBar.position.set(0, 4.55, 0);
             topBar.castShadow = true;
             group.add(topBar);
 
-            // Pintu Kaca Penghalang Kristal Bercahaya
             const doorMat = new THREE.MeshStandardMaterial({
                 color: 0x38bdf8,
                 emissive: 0x0284c7,
@@ -2040,7 +2030,6 @@
             });
         }
 
-        // Helper Membuat Koin Emas Berkilau Metalik
         function addCoin(x, y, z) {
             const coinMat = new THREE.MeshStandardMaterial({
                 color: 0xfbbf24,
@@ -2057,9 +2046,7 @@
             coins.push({ mesh, collected: false });
         }
 
-        // Membangun Jalur Petualangan Obby Realistik
         function buildObbyCourse() {
-            // STAGE 1: Pulau Rumput Hijau & Batu Langkah Kuno
             addPlatform(0, 0, 0, 10, 1.4, 10, '#228b22', { style: 'grass' });
             addCheckpoint(0, 0.7, -2.5, 1);
             addCoin(0, 1.7, -6);
@@ -2069,23 +2056,19 @@
             addPlatform(0, 0.9, -15.5, 4.5, 1.1, 4.5, '#92400e', { style: 'wood' });
             addCoin(0, 2.3, -15.5);
 
-            // STAGE 2: Teras Marmer Gerbang Kuis #1 & Checkpoint 2
             addPlatform(0, 1.2, -23.5, 9, 1.3, 8, '#e2e8f0', { style: 'marble' });
             addQuizGate(0, 1.85, -23.5, 7.6, 0);
             addCheckpoint(-3, 1.85, -26, 2);
 
-            // STAGE 3: Jembatan Kayu Melayang Bergerak
             addPlatform(0, 1.5, -31.5, 4.2, 0.95, 4.2, '#b45309', { style: 'wood', isMoving: true, moveAxis: 'x', moveRange: 3.5, speed: 1.8 });
             addCoin(0, 2.8, -31.5);
             addPlatform(0, 1.8, -38.5, 4.2, 0.95, 4.2, '#78350f', { style: 'wood', isMoving: true, moveAxis: 'x', moveRange: 3.5, speed: 2.1, phase: Math.PI });
             addCoin(0, 3.1, -38.5);
 
-            // STAGE 4: Teras Marmer Gerbang Kuis #2 & Checkpoint 3
             addPlatform(0, 2.0, -46.5, 9, 1.3, 8, '#f1f5f9', { style: 'marble' });
             addQuizGate(0, 2.65, -46.5, 7.6, 1);
             addCheckpoint(3, 2.65, -49, 3);
 
-            // STAGE 5: Batu Tebing Zig-Zag & Gerbang Kuis #3
             addPlatform(-3.2, 2.8, -54.5, 4, 1.1, 4, '#57534e', { style: 'stone' });
             addCoin(-3.2, 4.1, -54.5);
             addPlatform(3.2, 3.6, -60.5, 4, 1.1, 4, '#2e7d32', { style: 'grass' });
@@ -2093,22 +2076,18 @@
             addPlatform(-2.5, 4.4, -66.5, 4, 1.1, 4, '#78716c', { style: 'stone' });
             addCoin(-2.5, 5.7, -66.5);
 
-            // Teras Gerbang Kuis #3 & Checkpoint 4
             addPlatform(0, 4.8, -74.5, 9.5, 1.3, 8.5, '#e2e8f0', { style: 'marble' });
             addQuizGate(0, 5.45, -74.5, 8.0, 2);
             addCheckpoint(-3.2, 5.45, -77, 4);
 
-            // STAGE 6: Jembatan Rintangan Terakhir & Gerbang Kuis #4
             addPlatform(0, 5.4, -83, 3.4, 1.0, 5.5, '#92400e', { style: 'wood' });
             addCoin(0, 6.8, -83);
             addPlatform(0, 6.0, -91, 3.4, 1.0, 5.5, '#b45309', { style: 'wood', isMoving: true, moveAxis: 'x', moveRange: 3.0, speed: 2.2 });
             addCoin(0, 7.4, -91);
 
-            // Pulau Puncak Kuil Emas & Gerbang Final
             addPlatform(0, 6.4, -101, 12, 1.5, 12, '#fef3c7', { style: 'marble' });
             addQuizGate(0, 7.15, -97.5, 9.5, 3);
 
-            // Pad Finish Bercahaya di Tengah Kuil Puncak
             const finishGeo = new THREE.CylinderGeometry(2.4, 2.6, 0.35, 32);
             const finishMat = new THREE.MeshStandardMaterial({
                 color: 0x10b981,
@@ -2121,7 +2100,6 @@
             finishPad.position.set(0, 7.3, -103.5);
             scene.add(finishPad);
 
-            // Piala Emas Megah di Atas Pad Finish
             const trophyCup = new THREE.Mesh(
                 new THREE.CylinderGeometry(0.95, 0.45, 1.55, 24),
                 new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.92, roughness: 0.14 })
@@ -2131,7 +2109,6 @@
             scene.add(trophyCup);
         }
 
-        // Kontrol Putar Kamera 360 Derajat (Mouse & Touch di Sisi Kanan Layar)
         function setupCameraOrbit(domElement) {
             domElement.addEventListener('mousedown', (e) => {
                 camOrbit.isDragging = true;
@@ -2198,7 +2175,6 @@
             if (!gate || gate.unlocked) return;
 
             activeGateIndex = gateIdx;
-            // Reset input gerak saat modal soal terbuka
             inputState.forward = 0;
             inputState.right = 0;
 
@@ -2272,25 +2248,7 @@
             content.textContent = msg;
             banner.classList.remove('hidden');
             clearTimeout(banner._t);
-            banner._t = setTimeout(() => banner.classList.add('hidden'), 2200);
-        }
-
-        function generateRandomRoomCode() {
-            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-            let code = '';
-            for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
-            document.getElementById('input-room-code').value = code;
-        }
-
-        function copyRoomCode() {
-            if (!myRoomCode) return;
-            const temp = document.createElement('input');
-            temp.value = myRoomCode;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast(`📋 Kode Ruang "${myRoomCode}" Disalin!`);
+            banner._t = setTimeout(() => banner.classList.add('hidden'), 2600);
         }
 
         function startObbyGame() {
@@ -2301,10 +2259,8 @@
             let rawRoom = document.getElementById('input-room-code').value.trim().toUpperCase();
             googleSheetWebAppUrl = document.getElementById('input-gsheet-url').value.trim();
 
-            // Jika guru belum mengisi kode ruang, buatkan otomatis agar bisa langsung dipantau
             if (window.userRole === 'teacher' && !rawRoom) {
-                generateRandomRoomCode();
-                rawRoom = document.getElementById('input-room-code').value.trim().toUpperCase();
+                rawRoom = generateRandomRoomCode();
             }
 
             myPlayerName = rawName || (window.userRole === 'teacher' ? 'Guru Kelas' : ('Siswa #' + Math.floor(10 + Math.random() * 89)));
@@ -2315,6 +2271,7 @@
             const gradeLabel = selectedGrade === 'ALL' ? 'Kelas 1–6 SD' : `Kelas ${selectedGrade} SD`;
             document.getElementById('hud-grade-badge').textContent = `🎓 ${gradeLabel}`;
             document.getElementById('td-room-code').textContent = myRoomCode || 'OFFLINE';
+            document.getElementById('lb-room-code').textContent = myRoomCode || '----';
             document.getElementById('td-grade-info').textContent = gradeLabel;
 
             if (window.userRole === 'teacher') {
@@ -2323,7 +2280,6 @@
                 document.getElementById('teacher-modal').classList.remove('hidden');
             } else {
                 document.getElementById('btn-teacher-dash').classList.add('hidden');
-                // Jika siswa masuk menggunakan Kode Ruang kelas, tahan di Ruang Tunggu sampai Guru klik Accept
                 window.isStudentApproved = !myRoomCode;
             }
 
@@ -2331,6 +2287,7 @@
                 document.getElementById('hud-room-badge').classList.remove('hidden');
                 document.getElementById('hud-room-code').textContent = myRoomCode;
                 document.getElementById('leaderboard-panel').classList.remove('hidden');
+
                 if (window.MPBridge) {
                     window.MPBridge.joinRoom(myRoomCode, myPlayerName, outfitIdx);
                 }
@@ -2344,7 +2301,7 @@
                     return;
                 }
 
-                showToast(`🌐 Ruang ${myRoomCode} • ${gradeLabel}`);
+                showToast(`🌐 Ruang ${myRoomCode} Siap! Bagikan kode ke siswa.`);
             } else {
                 document.getElementById('hud-room-badge').classList.add('hidden');
                 document.getElementById('leaderboard-panel').classList.add('hidden');
@@ -2381,25 +2338,22 @@
             playerPhysics.vel.set(0, 0, 0);
             camOrbit.yaw = 0;
 
-            // Reset semua gerbang kuis
             quizGates.forEach(g => {
                 g.unlocked = false;
-                g.doorMesh.position.y = 1.9;
+                g.doorMesh.position.y = 1.95;
                 g.doorMesh.visible = true;
             });
 
-            // Reset semua koin
             coins.forEach(c => {
                 c.collected = false;
                 c.mesh.visible = true;
             });
 
-            // Reset checkpoint bendera
             checkpoints.forEach(cp => {
                 cp.activated = cp.stageNum === 1;
                 cp.flagMat.color.setHex(cp.stageNum === 1 ? 0x10b981 : 0xef4444);
             });
-            // Acak ulang soal dari kelas & mata pelajaran yang dipilih
+
             const selectedGrade = document.getElementById('select-grade').value;
             const selectedSubj = document.getElementById('select-subject').value;
             buildActiveQuestions(selectedGrade, selectedSubj);
@@ -2433,7 +2387,6 @@
             const dt = Math.min(0.05, (time - lastFrameTime) / 1000);
             lastFrameTime = time;
 
-            // 0. Animasi Gelombang Air Laut Realistik
             if (oceanGeo) {
                 const posAttr = oceanGeo.attributes.position;
                 const tWave = time * 0.0018;
@@ -2447,7 +2400,6 @@
                 oceanGeo.computeVertexNormals();
             }
 
-            // 1. Update Platform Bergerak
             platforms.forEach(p => {
                 if (p.isMoving) {
                     const prevX = p.mesh.position.x;
@@ -2459,7 +2411,6 @@
                 }
             });
 
-            // 2. Animasi Pintu Gerbang Kuis Terangkat & Koin Berputar
             quizGates.forEach(g => {
                 if (g.unlocked && g.doorMesh.visible) {
                     g.doorMesh.position.y += dt * 6.5;
@@ -2472,7 +2423,6 @@
                 }
             });
 
-            // 3. Fisika & Pergerakan Karakter Avatar (Jika Modal Kuis Tidak Aktif)
             if (gameStarted && !gameFinished && activeGateIndex === -1) {
                 let moveFwd = inputState.forward;
                 let moveRight = inputState.right;
@@ -2488,7 +2438,6 @@
                     moveRight /= mag;
                 }
 
-                // Arah gerakan relatif terhadap sudut kamera yaw
                 const forwardVec = new THREE.Vector3(-Math.sin(camOrbit.yaw), 0, -Math.cos(camOrbit.yaw));
                 const rightVec = new THREE.Vector3(Math.cos(camOrbit.yaw), 0, -Math.sin(camOrbit.yaw));
 
@@ -2500,35 +2449,28 @@
                 playerPhysics.vel.x = moveDir.x * moveSpeed;
                 playerPhysics.vel.z = moveDir.z * moveSpeed;
 
-                // Lompat
                 if (inputState.jumpPressed && playerPhysics.onGround) {
                     playerPhysics.vel.y = 14.5;
                     playerPhysics.onGround = false;
                     sfx.playJump();
                 }
 
-                // Gravitasi
                 playerPhysics.vel.y -= 34 * dt;
 
-                // Prediksi Posisi Baru
                 const nextPos = playerPhysics.pos.clone().addScaledVector(playerPhysics.vel, dt);
 
-                // Cek Tabrakan dengan Gerbang Kuis yang Masih Terkunci
                 nearbyGateIndex = -1;
                 quizGates.forEach((g, idx) => {
                     const distToGate = Math.hypot(nextPos.x - g.x, nextPos.z - g.z);
                     if (!g.unlocked && distToGate < 4.5) {
                         nearbyGateIndex = idx;
                     }
-                    // Blokir karakter menembus pintu kaca terkunci
                     if (!g.unlocked && Math.abs(nextPos.x - g.x) < g.width / 2 + 0.5 && Math.abs(nextPos.z - g.z) < 0.85) {
                         nextPos.z = playerPhysics.pos.z;
-                        // Otomatis buka popup soal saat menyentuh pintu!
                         openQuizModal(idx);
                     }
                 });
 
-                // Tampilkan / Sembunyikan tombol interaksi gerbang
                 const interactBtn = document.getElementById('btn-interact');
                 if (nearbyGateIndex !== -1) {
                     interactBtn.classList.remove('hidden');
@@ -2536,7 +2478,6 @@
                     interactBtn.classList.add('hidden');
                 }
 
-                // Deteksi Pijakan Platform (AABB Ground Check)
                 playerPhysics.onGround = false;
                 const footRadius = 0.45;
                 for (let i = 0; i < platforms.length; i++) {
@@ -2550,7 +2491,6 @@
                             playerPhysics.vel.y = 0;
                             playerPhysics.onGround = true;
 
-                            // Ikut terbawa jika berdiri di atas platform bergerak
                             if (p.isMoving) {
                                 nextPos.x += p.deltaMove.x;
                             }
@@ -2561,13 +2501,11 @@
 
                 playerPhysics.pos.copy(nextPos);
 
-                // Cek Jatuh ke Bawah Jurang -> Respawn di Checkpoint
                 if (playerPhysics.pos.y < -10) {
                     sfx.playFall();
                     respawnAtCheckpoint();
                 }
 
-                // Cek Aktivasi Checkpoint Baru
                 checkpoints.forEach(cp => {
                     if (!cp.activated && Math.hypot(playerPhysics.pos.x - cp.x, playerPhysics.pos.z - cp.z) < 1.8 && Math.abs(playerPhysics.pos.y - cp.y) < 2.2) {
                         cp.activated = true;
@@ -2580,7 +2518,6 @@
                     }
                 });
 
-                // Cek Pengambilan Koin Emas
                 coins.forEach(c => {
                     if (!c.collected && playerPhysics.pos.distanceTo(c.mesh.position) < 1.7) {
                         c.collected = true;
@@ -2593,7 +2530,6 @@
                     }
                 });
 
-                // Cek Menyentuh Piala Finish di Puncak Menara
                 if (finishPad && playerPhysics.pos.distanceTo(finishPad.position) < 2.8) {
                     gameFinished = true;
                     window.gameFinished = true;
@@ -2605,7 +2541,6 @@
                         window.MPBridge.syncMyState(myPlayerName, playerPhysics.pos.x, playerPhysics.pos.y, playerPhysics.pos.z, playerPhysics.rotY, outfitIdx, eduScore, currentStage, playerPhysics.onGround, true);
                     }
 
-                    // Kirim otomatis hasil belajar ke Google Spreadsheet jika URL Apps Script terpasang
                     if (googleSheetWebAppUrl) {
                         const sheetStatusEl = document.getElementById('win-sheet-status');
                         sheetStatusEl.textContent = '⏳ Mengirim nilai ke Google Spreadsheet...';
@@ -2635,12 +2570,10 @@
                     document.getElementById('win-modal').classList.remove('hidden');
                 }
 
-                // Update Posisi & Animasi Ayunan Lengan/Kaki Avatar Roblox
                 avatar.root.position.copy(playerPhysics.pos);
                 const horizSpeed = Math.hypot(playerPhysics.vel.x, playerPhysics.vel.z);
                 if (horizSpeed > 0.4) {
                     const targetYaw = Math.atan2(-playerPhysics.vel.x, -playerPhysics.vel.z);
-                    // Interpolasi rotasi halus
                     let diff = targetYaw - playerPhysics.rotY;
                     while (diff < -Math.PI) diff += Math.PI * 2;
                     while (diff > Math.PI) diff -= Math.PI * 2;
@@ -2660,13 +2593,11 @@
                     avatar.rightArm.rotation.x *= 0.8;
                 }
 
-                // Pose tangan terangkat saat melompat di udara (Khas Roblox!)
                 if (!playerPhysics.onGround) {
                     avatar.leftArm.rotation.x = 2.6;
                     avatar.rightArm.rotation.x = 2.6;
                 }
 
-                // Sinkronisasi posisi & skor ke server Multiplayer
                 if (window.MPBridge && myRoomCode) {
                     window.MPBridge.syncMyState(
                         myPlayerName,
@@ -2683,7 +2614,6 @@
                 }
             }
 
-            // 3B. Interpolasi Gerakan Avatar Pemain Multiplayer Lainnya
             Object.values(remoteAvatars).forEach(ra => {
                 const prevX = ra.root.position.x;
                 const prevZ = ra.root.position.z;
@@ -2715,7 +2645,6 @@
                 }
             });
 
-            // 4. Update Kamera Third-Person Mengikuti Avatar
             if (avatar) {
                 const targetFocus = new THREE.Vector3(
                     playerPhysics.pos.x,
@@ -2737,6 +2666,14 @@
             init3DWorld();
             setupTouchControls();
             animate();
+
+            // Otomatis isi Kode Ruang jika siswa membuka dari Link Undangan (?room=XXXX)
+            const params = new URLSearchParams(window.location.search);
+            const urlRoom = params.get('room');
+            if (urlRoom) {
+                selectUserRole('student');
+                document.getElementById('input-room-code').value = urlRoom.toUpperCase().slice(0, 6);
+            }
         };
     </script>
 </body>
