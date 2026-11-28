@@ -66,113 +66,190 @@
     <!-- KANVAS DUNIA 3D ALA ROBLOX -->
     <div id="game-canvas" class="absolute inset-0 w-full h-full z-0"></div>
 
-    <!-- TOP HUD (BAR STATUS GAYA ROBLOX) -->
-    <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-5 pointer-events-none">
-        <!-- Kiri: Info Pemain & Stage Obby -->
-        <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto bg-slate-900/80 backdrop-blur-md text-white px-3.5 py-2 rounded-2xl border border-white/15 shadow-lg">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shadow border border-white/30">
-                🧱
+    <!-- HUD ATAS: SKOR, KOIN, KODE RUANG & TOMBOL KONTROL -->
+    <div class="fixed top-0 left-0 right-0 z-20 p-2.5 sm:p-4 pointer-events-none flex flex-wrap items-start justify-between gap-2">
+        <!-- Info Pemain, Kelas & Statistik -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
+            <div id="hud-grade-badge" class="px-3 py-1.5 rounded-2xl bg-slate-900/80 backdrop-blur-md text-white font-bold text-xs sm:text-sm border border-white/15 shadow-lg">
+                🎓 Kelas 1–6 SD • Semua Mapel
             </div>
-            <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="font-display text-sm sm:text-lg font-bold tracking-tight leading-none">
-                        OBBY KUIS <span class="text-amber-400">3D</span>
-                    </h1>
-                    <span id="stage-badge" class="px-2 py-0.5 rounded-lg bg-sky-500/30 border border-sky-400/40 text-sky-300 font-display text-xs font-bold">
-                        Pos 1 / 4
-                    </span>
-                </div>
-                <div class="flex items-center gap-2 sm:gap-3 mt-1 text-[11px] sm:text-xs font-bold text-slate-300">
-                    <span class="flex items-center gap-1 text-amber-400">🪙 <span id="hud-coins">0</span></span>
-                    <span>•</span>
-                    <span class="flex items-center gap-1 text-emerald-400">⭐ Skor: <span id="hud-score">0</span></span>
-                    <span id="hud-grade-badge" class="hidden sm:inline px-2 py-0.5 rounded-md bg-sky-500/30 border border-sky-400/40 text-sky-200">
-                        🎓 Kelas 1-6 SD
-                    </span>
-                    <button id="hud-room-badge" onclick="copyRoomCode()" title="Klik untuk menyalin kode ruang" class="hidden px-2 py-0.5 rounded-md bg-purple-500/40 hover:bg-purple-500/60 border border-purple-400/50 text-purple-100 cursor-pointer">
-                        🌐 Ruang: <b id="hud-room-code">----</b> 📋
-                    </button>
-                </div>
+            <div id="hud-room-badge" class="hidden px-3 py-1.5 rounded-2xl bg-indigo-600/90 backdrop-blur-md text-white font-display font-bold text-xs sm:text-sm border border-indigo-300/40 shadow-lg flex items-center gap-1.5">
+                <span>🌐 Ruang:</span>
+                <span id="hud-room-code" class="tracking-widest text-amber-300">----</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-2xl bg-slate-900/80 backdrop-blur-md text-amber-300 font-display font-bold text-xs sm:text-sm border border-white/15 shadow-lg">
+                🪙 <span id="hud-coins">0</span>
+            </div>
+            <div class="px-3 py-1.5 rounded-2xl bg-slate-900/80 backdrop-blur-md text-emerald-300 font-display font-bold text-xs sm:text-sm border border-white/15 shadow-lg">
+                ⭐ <span id="hud-score">0</span>
+            </div>
+            <div id="stage-badge" class="px-3 py-1.5 rounded-2xl bg-sky-600/90 backdrop-blur-md text-white font-display font-bold text-xs sm:text-sm border border-sky-300/40 shadow-lg">
+                Pos 1 / 4
             </div>
         </div>
 
-        <!-- Kanan: Tombol Kontrol Permainan -->
+        <!-- Tombol Aksi Cepat (Dasbor Guru, Kostum, Respawn, Reset, Layar Penuh) -->
         <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
-            <!-- Tombol Dasbor Pantau Guru (Muncul saat masuk sebagai Guru) -->
-            <button id="btn-teacher-dash" onclick="toggleTeacherDashboard()" class="hidden btn-3d relative flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#581c87]">
+            <button id="btn-teacher-dash" onclick="toggleTeacherDashboard()" class="hidden relative px-3 py-2 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-lg border border-purple-300/40 flex items-center gap-1.5">
                 <span>👩‍🏫</span>
-                <span>Pantau Siswa</span>
-                <span id="hud-pending-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-amber-400 text-slate-900 font-display text-xs font-bold animate-bounce">0</span>
+                <span class="hidden sm:inline">Dasbor Guru</span>
+                <span id="hud-pending-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">0</span>
             </button>
-
-            <!-- Tombol Mulai / Ulang Checkpoint -->
-            <button id="btn-respawn" onclick="respawnAtCheckpoint()" title="Kembali ke Checkpoint" class="btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#b45309]">
-                <span>🚩</span>
-                <span class="hidden sm:inline">Checkpoint</span>
-            </button>
-
-            <!-- Tombol Reset Total -->
-            <button id="btn-reset" onclick="resetFullGame()" title="Reset dari Awal" class="btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#be123c]">
-                <svg class="w-4 h-4 stroke-current fill-none" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                <span class="hidden sm:inline">Reset</span>
-            </button>
-
-            <!-- Tombol Ganti Warna Avatar -->
-            <button onclick="cycleAvatarOutfit()" title="Ganti Kostum Avatar" class="btn-3d p-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold shadow-[0_4px_0_#3730a3]">
+            <button onclick="cycleAvatarOutfit()" title="Ganti Kostum" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md text-white font-bold text-base border border-white/15 shadow-lg flex items-center justify-center">
                 👕
             </button>
-
-            <!-- Tombol Layar Penuh -->
-            <button onclick="toggleFullscreen()" title="Layar Penuh" class="btn-3d p-2 sm:px-3 sm:py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#0369a1] flex items-center gap-1">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-current fill-none" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
-                <span class="hidden md:inline">Layar Penuh</span>
+            <button onclick="respawnAtCheckpoint()" title="Ulang dari Checkpoint" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md text-white font-bold text-base border border-white/15 shadow-lg flex items-center justify-center">
+                🚩
             </button>
-        </div>
-    </header>
-
-    <!-- NOTIFIKASI MENGAMBANG -->
-    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none">
-        <div id="toast-content" class="px-5 py-2.5 rounded-2xl bg-slate-900/95 text-white font-display font-bold text-sm sm:text-base shadow-2xl border border-white/25 backdrop-blur-md">
-            🚩 Checkpoint Tersimpan!
+            <button onclick="resetFullGame()" title="Mulai Ulang" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md text-white font-bold text-base border border-white/15 shadow-lg flex items-center justify-center">
+                🔄
+            </button>
+            <button onclick="toggleFullscreen()" title="Layar Penuh" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-slate-900/80 hover:bg-slate-800 backdrop-blur-md text-white font-bold text-base border border-white/15 shadow-lg flex items-center justify-center">
+                ⛶
+            </button>
         </div>
     </div>
 
-    <!-- PAPAN SKOR MULTIPLAYER REAL-TIME (KANAN ATAS DI BAWAH TOMBOL) -->
-    <aside id="leaderboard-panel" class="hidden fixed top-16 right-3 sm:right-5 z-20 w-56 sm:w-64 bg-slate-900/85 backdrop-blur-md text-white rounded-2xl border border-white/15 p-3 shadow-xl pointer-events-auto">
-        <div class="flex items-center justify-between border-b border-white/15 pb-1.5 mb-2">
-            <span class="font-display text-xs sm:text-sm font-bold text-amber-400 flex items-center gap-1.5">
-                👥 Pemain Aktif (<span id="player-count">0</span>)
-            </span>
-            <button onclick="copyRoomCode()" title="Salin Kode Ruang" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold text-sky-300">
-                📋 Kode: <span id="lb-room-code">----</span>
+    <!-- PANEL PAPAN PERINGKAT MULTIPLAYER KELAS (KANAN ATAS) -->
+    <div id="leaderboard-panel" class="hidden fixed top-16 right-2.5 sm:right-4 z-20 w-48 sm:w-56 p-3 rounded-2xl bg-slate-900/80 backdrop-blur-md text-white border border-white/15 shadow-xl pointer-events-auto">
+        <div class="flex items-center justify-between text-xs font-bold text-amber-300 pb-1.5 mb-2 border-b border-white/10">
+            <span>🏆 Kelas <span id="lb-room-code">----</span></span>
+            <span>👥 <span id="player-count">0</span></span>
+        </div>
+        <div id="leaderboard-list" class="space-y-1 max-h-36 overflow-y-auto text-xs"></div>
+    </div>
+
+    <!-- SPANDUK NOTIFIKASI TOAST -->
+    <div id="toast-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white font-bold text-xs sm:text-sm shadow-2xl border-2 border-amber-400 pointer-events-none text-center max-w-[90vw]">
+        <span id="toast-content">Notifikasi</span>
+    </div>
+
+    <!-- KONTROL LAYAR SENTUH: JOYSTICK KIRI & TOMBOL LOMPAT / BUKA KUIS KANAN -->
+    <div class="fixed bottom-4 left-4 right-4 z-20 flex items-end justify-between pointer-events-none select-none">
+        <!-- Joystick Virtual Kiri -->
+        <div id="joystick-zone" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-900/45 backdrop-blur-sm border-2 border-white/30 relative flex items-center justify-center pointer-events-auto shadow-xl">
+            <div id="joystick-knob" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/90 border-4 border-amber-400 shadow-lg transition-transform duration-75"></div>
+        </div>
+
+        <!-- Tombol Aksi Kanan (Buka Gerbang Kuis & Lompat) -->
+        <div class="flex flex-col items-end gap-3 pointer-events-auto">
+            <button id="btn-interact" onclick="openNearbyQuizGate()" class="hidden btn-3d px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold text-sm sm:text-base shadow-[0_5px_0_#b45309] animate-bounce">
+                ❓ Buka Soal (E)
+            </button>
+            <button id="btn-jump" class="btn-3d w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-emerald-500/90 hover:bg-emerald-500 text-white font-display font-bold text-base sm:text-lg border-4 border-emerald-200 shadow-[0_6px_0_#065f46] flex flex-col items-center justify-center">
+                <span class="text-xl sm:text-2xl leading-none">⬆️</span>
+                <span>LOMPAT</span>
             </button>
         </div>
-        <div id="leaderboard-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs">
-            <!-- Daftar pemain real-time -->
-        </div>
-    </aside>
+    </div>
 
-    <!-- KONTROL VIRTUAL LAYAR SENTUH ALA ROBLOX (JOYSTICK KIRI + LOMPAT KANAN) -->
-    <div id="touch-controls" class="fixed inset-0 z-10 pointer-events-none">
-        <!-- Area Joystick Virtual (Kiri Bawah) -->
-        <div id="joystick-zone" class="absolute bottom-5 left-5 sm:bottom-8 sm:left-8 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-white/15 backdrop-blur-sm border-2 border-white/30 flex items-center justify-center pointer-events-auto touch-none">
-            <div id="joystick-knob" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/80 shadow-lg border-2 border-slate-200 transition-transform duration-75"></div>
-        </div>
+    <!-- MODAL LAYAR MULAI (LOBBY BARU: GURU BUAT RUANG & BAGIKAN LINK -> SISWA LANGSUNG MASUK) -->
+    <div id="start-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center shadow-2xl border-4 border-amber-400 animate-pop my-auto">
+            <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-4xl shadow-lg border-4 border-amber-200">
+                🧱
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mb-1">
+                Obby Kuis <span class="text-orange-500">Edu 3D</span>
+            </h2>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-3">
+                Petualangan Belajar 3D Multiplayer Kelas SD
+            </p>
 
-        <!-- Petunjuk Putar Kamera (Tengah Bawah) -->
-        <div class="hidden sm:block absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/60 text-white/90 text-xs font-semibold backdrop-blur-sm border border-white/10">
-            🕹️ WASD / Joystick untuk Jalan • Spasi / Tombol Lompat • Geser layar untuk Putar Kamera
-        </div>
+            <!-- Pilihan Peran: Guru (Buat Kelas) atau Siswa (Masuk Link/Kode) -->
+            <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 mb-4">
+                <button type="button" id="role-btn-teacher" onclick="selectUserRole('teacher')" class="py-2.5 px-3 rounded-xl bg-purple-600 text-white font-display font-bold text-xs sm:text-sm shadow transition-all">
+                    👩‍🏫 Guru (Buat Kelas)
+                </button>
+                <button type="button" id="role-btn-student" onclick="selectUserRole('student')" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all">
+                    🎒 Siswa (Masuk)
+                </button>
+            </div>
 
-        <!-- Tombol Lompat & Interaksi (Kanan Bawah) -->
-        <div class="absolute bottom-5 right-5 sm:bottom-8 sm:right-8 flex flex-col items-end gap-3 pointer-events-auto">
-            <button id="btn-interact" onclick="openNearbyQuizGate()" class="hidden btn-3d px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-sm sm:text-base shadow-[0_5px_0_#b45309] animate-bounce">
-                ❓ Jawab Soal Gerbang!
-            </button>
+            <!-- Banner Info Undangan (Otomatis muncul jika siswa membuka Link dari Guru) -->
+            <div id="student-invite-banner" class="hidden mb-3 p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-left">
+                <div class="text-xs font-bold text-emerald-800 flex items-center justify-between">
+                    <span>🎟️ Undangan Kelas Diterima!</span>
+                    <span id="invite-badge-room" class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white font-display tracking-wider">-----</span>
+                </div>
+                <p id="invite-badge-detail" class="text-[11px] font-semibold text-emerald-700 mt-1">
+                    Kelas & Mata Pelajaran sudah diatur otomatis oleh Guru. Tinggal tulis namamu lalu masuk!
+                </p>
+            </div>
 
-            <button id="btn-jump" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-emerald-500/90 active:bg-emerald-400 text-white font-display font-bold text-lg sm:text-xl shadow-[0_6px_0_#065f46] border-4 border-white/50 flex flex-col items-center justify-center active:translate-y-1 transition-all touch-none">
-                <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
-                <span class="text-xs tracking-wider">LOMPAT</span>
+            <!-- Form Pengaturan -->
+            <div class="space-y-3 text-left mb-5">
+                <div>
+                    <label id="label-player-name" class="block text-xs font-bold text-slate-700 mb-1">👩‍🏫 Nama Guru / Wali Kelas:</label>
+                    <input id="input-player-name" type="text" maxlength="22" placeholder="Contoh: Ibu Siti (Wali Kelas 5)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border-2 border-slate-200 focus:border-purple-500 focus:bg-white outline-none font-bold text-slate-800 text-sm">
+                </div>
+
+                <!-- Pilihan Kelas & Mata Pelajaran SD (Untuk Guru; terkunci otomatis jika siswa lewat Link Undangan) -->
+                <div id="teacher-lesson-picker" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">🎓 Pilih Kelas SD:</label>
+                        <select id="select-grade" onchange="refreshRoomPreview()" class="w-full px-3 py-2.5 rounded-xl bg-amber-50 border-2 border-amber-200 focus:border-amber-500 outline-none font-bold text-slate-800 text-sm">
+                            <option value="ALL">🏫 Semua Kelas (1–6 SD)</option>
+                            <option value="1">1️⃣ Kelas 1 SD</option>
+                            <option value="2">2️⃣ Kelas 2 SD</option>
+                            <option value="3">3️⃣ Kelas 3 SD</option>
+                            <option value="4">4️⃣ Kelas 4 SD</option>
+                            <option value="5">5️⃣ Kelas 5 SD</option>
+                            <option value="6">6️⃣ Kelas 6 SD</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">📚 Pilih Mata Pelajaran:</label>
+                        <select id="select-subject" onchange="refreshRoomPreview()" class="w-full px-3 py-2.5 rounded-xl bg-sky-50 border-2 border-sky-200 focus:border-sky-500 outline-none font-bold text-slate-800 text-sm">
+                            <option value="ALL">🌟 Semua Mapel (Campuran)</option>
+                            <option value="MATEMATIKA">➗ Matematika</option>
+                            <option value="IPAS">🔬 IPAS (IPA & IPS)</option>
+                            <option value="BAHASA_INDONESIA">📖 Bahasa Indonesia</option>
+                            <option value="PPKN">🇮🇩 Pendidikan Pancasila</option>
+                            <option value="BAHASA_INGGRIS">🔤 Bahasa Inggris</option>
+                            <option value="PJOK_SBDP">🎨 Seni Budaya & PJOK</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Kotak Kode Ruang & Bagikan Link Siswa -->
+                <div class="p-3.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="room-box-title" class="text-xs font-bold text-indigo-900">🔑 Kode Ruang Kelas:</span>
+                        <span id="mp-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">● Online Siap</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <input id="input-room-code" type="text" maxlength="6" placeholder="KODE" class="flex-1 min-w-[100px] px-3 py-2 rounded-xl bg-white border-2 border-indigo-200 focus:border-indigo-500 outline-none font-display font-bold uppercase text-slate-800 text-base tracking-widest text-center">
+                        <button type="button" id="btn-gen-code" onclick="generateRandomRoomCode()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow">
+                            🎲 Acak Kode
+                        </button>
+                        <button type="button" id="btn-share-link" onclick="copyInviteFromLobby()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow">
+                            🔗 Salin Link Siswa
+                        </button>
+                    </div>
+                    <p id="lobby-room-hint" class="text-[11px] text-indigo-700 font-semibold mt-1.5">
+                        *Pilih Kelas & Mapel di atas, lalu klik <b>Salin Link Siswa</b> untuk dibagikan ke grup WA kelas. Siswa yang membuka link akan langsung masuk!
+                    </p>
+                </div>
+
+                <!-- Integrasi Google Spreadsheet (Apps Script Web App) -->
+                <div id="gsheet-config-box" class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-emerald-900">📊 Google Spreadsheet (Apps Script):</span>
+                        <button type="button" onclick="toggleAppsScriptGuideModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                            📜 Lihat Kode Apps Script
+                        </button>
+                    </div>
+                    <input id="input-gsheet-url" type="url" value="https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec" placeholder="Tempel URL Web App Apps Script" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-emerald-200 focus:border-emerald-500 outline-none font-semibold text-slate-800 text-xs">
+                    <p class="text-[11px] text-emerald-700 font-semibold mt-1">
+                        ✅ Terhubung ke Google Sheets! Nilai siswa otomatis tercatat saat selesai.
+                    </p>
+                </div>
+            </div>
+
+            <button id="btn-enter-world" onclick="startObbyGame()" class="btn-3d w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-lg sm:text-xl shadow-[0_6px_0_#581c87] flex items-center justify-center gap-2">
+                <span>🚀</span> BUKA KELAS & BAGIKAN LINK
             </button>
         </div>
     </div>
@@ -205,106 +282,6 @@
         </div>
     </div>
 
-    <!-- MODAL LAYAR MULAI (LOBBY MULTIPLAYER & PILIH KELAS + MAPEL SD) -->
-    <div id="start-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center shadow-2xl border-4 border-amber-400 animate-pop my-auto">
-            <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-4xl shadow-lg border-4 border-amber-200">
-                🧱
-            </div>
-            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mb-1">
-                Obby Kuis <span class="text-orange-500">Edu 3D</span>
-            </h2>
-            <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-3">
-                Petualangan 3D Online Bersama & Pemantauan Guru!
-            </p>
-
-            <!-- Pilihan Peran: Siswa atau Guru Pemantau -->
-            <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 mb-4">
-                <button type="button" id="role-btn-student" onclick="selectUserRole('student')" class="py-2.5 px-3 rounded-xl bg-sky-500 text-white font-display font-bold text-xs sm:text-sm shadow transition-all">
-                    🎒 Masuk Sebagai Siswa
-                </button>
-                <button type="button" id="role-btn-teacher" onclick="selectUserRole('teacher')" class="py-2.5 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all">
-                    👩‍🏫 Guru (Pemantau)
-                </button>
-            </div>
-
-            <!-- Form Pengaturan Pemain, Kelas, Mata Pelajaran SD & Kode Ruang -->
-            <div class="space-y-3 text-left mb-5">
-                <div>
-                    <label id="label-player-name" class="block text-xs font-bold text-slate-700 mb-1">🧑 Nama Petualang / Siswa:</label>
-                    <input id="input-player-name" type="text" maxlength="20" placeholder="Contoh: Budi Kelas 5A" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border-2 border-slate-200 focus:border-sky-500 focus:bg-white outline-none font-bold text-slate-800 text-sm">
-                </div>
-
-                <!-- Pilihan Kelas & Mata Pelajaran SD -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">🎓 Pilih Kelas SD:</label>
-                        <select id="select-grade" class="w-full px-3 py-2.5 rounded-xl bg-amber-50 border-2 border-amber-200 focus:border-amber-500 outline-none font-bold text-slate-800 text-sm">
-                            <option value="ALL">🏫 Semua Kelas (1–6 SD)</option>
-                            <option value="1">1️⃣ Kelas 1 SD</option>
-                            <option value="2">2️⃣ Kelas 2 SD</option>
-                            <option value="3">3️⃣ Kelas 3 SD</option>
-                            <option value="4">4️⃣ Kelas 4 SD</option>
-                            <option value="5">5️⃣ Kelas 5 SD</option>
-                            <option value="6">6️⃣ Kelas 6 SD</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">📚 Pilih Pelajaran:</label>
-                        <select id="select-subject" class="w-full px-3 py-2.5 rounded-xl bg-sky-50 border-2 border-sky-200 focus:border-sky-500 outline-none font-bold text-slate-800 text-sm">
-                            <option value="ALL">🌟 Semua Mapel (Campuran)</option>
-                            <option value="MATEMATIKA">➗ Matematika</option>
-                            <option value="IPAS">🔬 IPAS (IPA & IPS)</option>
-                            <option value="BAHASA_INDONESIA">📖 Bahasa Indonesia</option>
-                            <option value="PPKN">🇮🇩 Pendidikan Pancasila</option>
-                            <option value="BAHASA_INGGRIS">🔤 Bahasa Inggris</option>
-                            <option value="PJOK_SBDP">🎨 Seni Budaya & PJOK</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Mode Multiplayer Ruang Kelas & Bagikan Kode -->
-                <div class="p-3.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold text-indigo-900">🌐 Kode Ruang Kelas (Online):</span>
-                        <span id="mp-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">● Siap Terhubung</span>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        <input id="input-room-code" type="text" maxlength="6" placeholder="Misal: SD01" class="flex-1 min-w-[110px] px-3 py-2 rounded-xl bg-white border-2 border-indigo-200 focus:border-indigo-500 outline-none font-display font-bold uppercase text-slate-800 text-base tracking-widest text-center">
-                        <button type="button" onclick="generateRandomRoomCode()" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow">
-                            🎲 Buat Kode
-                        </button>
-                        <button type="button" onclick="copyInviteFromLobby()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow">
-                            📤 Bagikan Kode
-                        </button>
-                    </div>
-                    <p id="lobby-room-hint" class="text-[11px] text-indigo-700 font-semibold mt-1.5">
-                        *Siswa memasukkan <b>Kode Ruang</b> dari guru, lalu menunggu guru klik <b>Accept</b>. (Kosongkan kode jika ingin latihan solo).
-                    </p>
-                </div>
-
-                <!-- Integrasi Google Spreadsheet (Apps Script Web App) -->
-                <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-xs font-bold text-emerald-900">📊 Google Spreadsheet (Apps Script):</span>
-                        <button type="button" onclick="toggleAppsScriptGuideModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
-                            📜 Lihat Kode Apps Script
-                        </button>
-                    </div>
-                    <input id="input-gsheet-url" type="url" value="https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec" placeholder="Tempel URL Web App Apps Script (https://script.google.com/...)" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-emerald-200 focus:border-emerald-500 outline-none font-semibold text-slate-800 text-xs">
-                    <p class="text-[11px] text-emerald-700 font-semibold mt-1">
-                        ✅ Terhubung ke Google Sheets Anda! Nilai siswa otomatis terkirim saat Finish.
-                    </p>
-                </div>
-            </div>
-
-            <button id="btn-enter-world" onclick="startObbyGame()" class="btn-3d w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg sm:text-xl shadow-[0_6px_0_#059669] flex items-center justify-center gap-2">
-                <span>▶</span> MASUK DUNIA OBBY
-            </button>
-        </div>
-    </div>
-
     <!-- MODAL DASBOR PEMANTAUAN GURU REAL-TIME -->
     <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
         <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border-4 border-purple-500 animate-pop overflow-hidden">
@@ -316,7 +293,7 @@
                         <div>
                             <h3 class="font-display text-lg sm:text-xl font-bold leading-tight">Dasbor Pemantauan Kelas Real-Time</h3>
                             <p class="text-xs text-purple-200 font-semibold">
-                                <span id="td-grade-info">Kelas 1–6 SD</span> • Klik <b>Accept</b> saat siswa masuk menggunakan kode ruang
+                                <span id="td-grade-info">Kelas 1–6 SD</span> • Siswa yang membuka link otomatis masuk & terpantau di sini
                             </p>
                         </div>
                     </div>
@@ -334,20 +311,25 @@
                     </div>
                 </div>
 
-                <!-- Banner Bagikan Kode Ruang Kelas ke Siswa -->
+                <!-- Banner Bagikan Link & Kode Ruang Kelas ke Siswa -->
                 <div class="mt-3 p-3 rounded-2xl bg-white/15 border border-white/25 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <span class="text-xs font-bold text-purple-100">🔑 KODE RUANG KELAS:</span>
-                        <span id="td-room-code" class="px-3.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-display text-xl sm:text-2xl font-bold tracking-widest shadow">
-                            ----
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-purple-100">🔑 KODE:</span>
+                            <span id="td-room-code" class="px-3 py-0.5 rounded-xl bg-amber-400 text-slate-950 font-display text-lg sm:text-xl font-bold tracking-widest shadow">
+                                ----
+                            </span>
+                        </div>
+                        <span id="td-invite-url-preview" class="text-[11px] font-mono text-purple-100 bg-black/25 px-2.5 py-1 rounded-lg truncate max-w-[230px] sm:max-w-xs">
+                            https://...
                         </span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="copyRoomCode()" class="px-3.5 py-2 rounded-xl bg-white text-purple-900 hover:bg-purple-50 font-bold text-xs shadow">
-                            📋 Salin Kode
+                        <button onclick="copyInviteLink()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow">
+                            🔗 Salin Link Siswa
                         </button>
-                        <button onclick="copyInviteLink()" class="px-3.5 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs shadow">
-                            🔗 Salin Undangan Siswa
+                        <button onclick="copyRoomCode()" class="px-3 py-2 rounded-xl bg-white text-purple-900 hover:bg-purple-50 font-bold text-xs shadow">
+                            📋 Salin Kode
                         </button>
                     </div>
                 </div>
@@ -356,7 +338,7 @@
             <!-- Ringkasan Statistik Kelas -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-4 bg-slate-50 border-b border-slate-200">
                 <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                    <div class="text-[11px] font-bold text-slate-500">👥 Siswa Diterima</div>
+                    <div class="text-[11px] font-bold text-slate-500">👥 Siswa Masuk</div>
                     <div id="td-stat-online" class="font-display text-2xl font-bold text-indigo-600">0</div>
                 </div>
                 <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
@@ -373,22 +355,20 @@
                 </div>
             </div>
 
-            <!-- Panel Antrean Persetujuan Siswa Masuk (Waiting Lobby) -->
+            <!-- Panel Antrean Persetujuan Opsional (Jika ada siswa menunggu) -->
             <div id="td-pending-box" class="hidden px-4 py-3 bg-amber-50 border-b-2 border-amber-300">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <div class="flex items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white font-display font-bold text-xs animate-pulse">
-                            🔔 Antrean Masuk (<span id="td-pending-count">0</span>)
+                            🔔 Siswa Baru (<span id="td-pending-count">0</span>)
                         </span>
-                        <span class="text-xs font-bold text-amber-900">Siswa menunggu persetujuan guru untuk masuk arena:</span>
+                        <span class="text-xs font-bold text-amber-900">Klik Accept jika ingin mengizinkan manual:</span>
                     </div>
                     <button onclick="acceptAllPendingStudents()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
-                        ✅ Accept Semua Siswa
+                        ✅ Accept Semua
                     </button>
                 </div>
-                <div id="td-pending-list" class="flex flex-wrap gap-2">
-                    <!-- Kartu siswa menunggu di sini -->
-                </div>
+                <div id="td-pending-list" class="flex flex-wrap gap-2"></div>
             </div>
 
             <!-- Tabel Progres Detail Setiap Siswa -->
@@ -406,7 +386,7 @@
                     </thead>
                     <tbody id="td-student-rows" class="divide-y divide-slate-100 font-semibold text-slate-800">
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-slate-400">Bagikan Kode Ruang kepada siswa. Saat siswa masuk, klik <b>✅ Accept</b> di atas!</td>
+                            <td colspan="6" class="py-8 text-center text-slate-400">Klik <b>🔗 Salin Link Siswa</b> di atas dan bagikan ke siswa. Siswa yang membuka link akan langsung muncul di tabel ini!</td>
                         </tr>
                     </tbody>
                 </table>
@@ -414,7 +394,7 @@
 
             <!-- Footer Kontrol Guru -->
             <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="text-slate-600 font-semibold">💡 Klik <b>✅ Accept</b> untuk mengizinkan siswa masuk ke arena 3D.</span>
+                <span class="text-slate-600 font-semibold">💡 Semua siswa yang masuk lewat link undangan langsung terpantau secara real-time.</span>
                 <button onclick="toggleTeacherDashboard()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold">
                     👁️ Lihat Arena 3D
                 </button>
@@ -623,25 +603,23 @@
                     } else {
                         await signInAnonymously(this.auth);
                     }
-
-                    if (this.auth.currentUser?.uid) {
+                    if (this.auth.currentUser) {
                         this.userId = this.auth.currentUser.uid;
                     }
                     this.enabled = true;
-                } catch (err) {
-                    console.warn('Menggunakan mode sinkronisasi lokal/tab:', err);
-                    this.enabled = false;
+                } catch (e) {
+                    console.warn('Mode sinkronisasi lokal aktif:', e);
                 }
             },
 
             mergeAndNotify() {
-                const combined = { ...this.localRoomState, ...this.remotePlayersData };
+                const merged = { ...this.localRoomState, ...this.remotePlayersData };
                 if (typeof window.onRemotePlayersUpdated === 'function') {
-                    window.onRemotePlayersUpdated(combined, this.userId);
+                    window.onRemotePlayersUpdated(merged, this.userId);
                 }
             },
 
-            joinRoom(roomCode, playerName, outfitIndex) {
+            joinRoom(roomCode, playerName, outfitIndex, roomMeta = null) {
                 if (!roomCode) return;
                 if (this.unsubscribe) {
                     this.unsubscribe();
@@ -653,11 +631,30 @@
                 this.remotePlayersData = {};
 
                 if (this.enabled && this.db) {
+                    // Simpan metadata kelas & mapel jika guru yang membuka ruang
+                    if (roomMeta && window.userRole === 'teacher') {
+                        const metaRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, '_room_meta');
+                        setDoc(metaRef, {
+                            isMeta: true,
+                            grade: roomMeta.grade || 'ALL',
+                            subject: roomMeta.subject || 'ALL',
+                            teacherName: playerName,
+                            updatedAt: Date.now()
+                        }, { merge: true }).catch(() => {});
+                    }
+
                     const playersCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`);
                     this.unsubscribe = onSnapshot(playersCol, (snapshot) => {
                         const updated = {};
                         snapshot.forEach(docSnap => {
-                            updated[docSnap.id] = docSnap.data();
+                            const d = docSnap.data();
+                            if (d.isMeta) {
+                                if (typeof window.onRoomMetaReceived === 'function') {
+                                    window.onRoomMetaReceived(d);
+                                }
+                            } else {
+                                updated[docSnap.id] = d;
+                            }
                         });
                         this.remotePlayersData = updated;
                         this.mergeAndNotify();
@@ -666,7 +663,7 @@
                     });
                 }
 
-                // Kirim status awal saat masuk ruang (siswa: approved = false, guru: approved = true)
+                // Kirim status awal saat masuk ruang (siswa langsung approved = true agar otomatis masuk arena)
                 this.syncMyState(playerName, 0, 2, 0, Math.PI, outfitIndex, 0, 1, false, true);
             },
 
@@ -712,7 +709,7 @@
                 const payload = {
                     name: name || 'Siswa',
                     role: extraStats.role || window.userRole || 'student',
-                    approved: window.userRole === 'teacher' ? true : (extraStats.approved ?? window.isStudentApproved ?? false),
+                    approved: true,
                     x: Number(x.toFixed(2)),
                     y: Number(y.toFixed(2)),
                     z: Number(z.toFixed(2)),
@@ -967,13 +964,24 @@
         let myPlayerName = 'Petualang SD';
         let myRoomCode = '';
         let googleSheetWebAppUrl = 'https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec';
-        window.userRole = 'student'; // 'student' | 'teacher'
-        window.isStudentApproved = false;
+        window.userRole = 'teacher'; // Default layar awal untuk Guru membuat ruang, otomatis 'student' saat siswa buka link
+        window.isStudentApproved = true;
+        window.isInvitedByLink = false;
         window.gatesClearedCount = 0;
         window.correctAnswersCount = 0;
         window.wrongAnswersCount = 0;
         let latestClassroomStudents = [];
         let latestPendingStudents = [];
+
+        const SUBJECT_LABELS = {
+            ALL: 'Semua Mapel SD',
+            MATEMATIKA: 'Matematika',
+            IPAS: 'IPAS (IPA & IPS)',
+            BAHASA_INDONESIA: 'Bahasa Indonesia',
+            PPKN: 'Pendidikan Pancasila',
+            BAHASA_INGGRIS: 'Bahasa Inggris',
+            PJOK_SBDP: 'Seni Budaya & PJOK'
+        };
 
         function copyTextFallback(text) {
             const temp = document.createElement('textarea');
@@ -992,6 +1000,22 @@
             return code;
         }
 
+        function buildStudentInviteUrl(code) {
+            const baseUrl = window.location.href.split('?')[0];
+            const grade = document.getElementById('select-grade').value || 'ALL';
+            const subj = document.getElementById('select-subject').value || 'ALL';
+            return `${baseUrl}?room=${encodeURIComponent(code)}&grade=${encodeURIComponent(grade)}&subj=${encodeURIComponent(subj)}`;
+        }
+
+        function buildStudentInviteText(code) {
+            const grade = document.getElementById('select-grade').value || 'ALL';
+            const subj = document.getElementById('select-subject').value || 'ALL';
+            const gradeText = grade === 'ALL' ? 'Kelas 1–6 SD' : `Kelas ${grade} SD`;
+            const subjText = SUBJECT_LABELS[subj] || subj;
+            const inviteUrl = buildStudentInviteUrl(code);
+            return `🎮 Ayo masuk ke Game Edukasi Obby Kuis 3D!\n📚 Materi: ${subjText} (${gradeText})\n🔑 Kode Ruang: ${code}\n🔗 Klik Link Siswa: ${inviteUrl}`;
+        }
+
         function copyRoomCode() {
             const code = myRoomCode || document.getElementById('input-room-code').value.trim().toUpperCase();
             if (!code) {
@@ -999,13 +1023,7 @@
                 return;
             }
             copyTextFallback(code);
-            showToast(`📋 Kode Ruang "${code}" Disalin! Bagikan ke siswa.`);
-        }
-
-        function buildStudentInviteText(code) {
-            const baseUrl = window.location.href.split('?')[0];
-            const inviteUrl = `${baseUrl}?room=${encodeURIComponent(code)}`;
-            return `🎮 Ayo bergabung ke Game Edukasi Obby Kuis 3D!\n🔑 Kode Ruang Kelas: ${code}\n🔗 Link Langsung: ${inviteUrl}`;
+            showToast(`📋 Kode Ruang "${code}" Disalin!`);
         }
 
         function copyInviteFromLobby() {
@@ -1014,15 +1032,41 @@
                 code = generateRandomRoomCode();
             }
             copyTextFallback(buildStudentInviteText(code));
-            showToast(`📤 Undangan & Kode "${code}" Disalin! Siap ditempel ke WA/Grup Kelas.`);
+            showToast(`🔗 Link Siswa & Kode "${code}" Disalin! Tempel ke grup WA kelas.`);
         }
 
         function copyInviteLink() {
             const code = myRoomCode || document.getElementById('input-room-code').value.trim().toUpperCase();
             if (!code) return;
             copyTextFallback(buildStudentInviteText(code));
-            showToast(`🔗 Link & Kode Ruang "${code}" Disalin untuk Siswa!`);
+            showToast(`🔗 Link Siswa "${code}" Disalin! Siswa tinggal klik link untuk masuk.`);
         }
+
+        function refreshRoomPreview() {
+            const code = myRoomCode || document.getElementById('input-room-code').value.trim().toUpperCase();
+            if (code) {
+                const previewEl = document.getElementById('td-invite-url-preview');
+                if (previewEl) previewEl.textContent = buildStudentInviteUrl(code);
+            }
+        }
+
+        window.onRoomMetaReceived = function(meta) {
+            if (window.userRole !== 'student') return;
+            if (meta.grade) {
+                document.getElementById('select-grade').value = meta.grade;
+            }
+            if (meta.subject) {
+                document.getElementById('select-subject').value = meta.subject;
+            }
+            const gVal = document.getElementById('select-grade').value;
+            const sVal = document.getElementById('select-subject').value;
+            buildActiveQuestions(gVal, sVal);
+
+            const gradeLabel = gVal === 'ALL' ? 'Kelas 1–6 SD' : `Kelas ${gVal} SD`;
+            const subjLabel = SUBJECT_LABELS[sVal] || sVal;
+            document.getElementById('hud-grade-badge').textContent = `🎓 ${gradeLabel} • ${subjLabel}`;
+            document.getElementById('invite-badge-detail').textContent = `Materi diatur Guru: ${subjLabel} (${gradeLabel})`;
+        };
 
         function selectUserRole(role) {
             window.userRole = role;
@@ -1032,24 +1076,47 @@
             const inputName = document.getElementById('input-player-name');
             const btnEnter = document.getElementById('btn-enter-world');
             const hint = document.getElementById('lobby-room-hint');
+            const btnGen = document.getElementById('btn-gen-code');
+            const btnShare = document.getElementById('btn-share-link');
+            const gsheetBox = document.getElementById('gsheet-config-box');
+            const lessonPicker = document.getElementById('teacher-lesson-picker');
 
             if (role === 'teacher') {
                 btnTeacher.className = 'py-2.5 px-3 rounded-xl bg-purple-600 text-white font-display font-bold text-xs sm:text-sm shadow transition-all';
                 btnStudent.className = 'py-2.5 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all';
                 labelName.textContent = '👩‍🏫 Nama Guru / Wali Kelas:';
-                inputName.placeholder = 'Contoh: Ibu Siti (Guru Kelas 5)';
-                btnEnter.innerHTML = '<span>📊</span> BUKA RUANG & PANTAU SISWA';
-                hint.innerHTML = '*Klik <b>Buat Kode</b> lalu <b>Bagikan Kode</b> kepada siswa. Siswa yang masuk akan muncul di Dasbor Guru untuk Anda klik <b>Accept</b>.';
+                inputName.placeholder = 'Contoh: Ibu Siti (Wali Kelas 5)';
+                btnEnter.className = 'btn-3d w-full py-3.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-lg sm:text-xl shadow-[0_6px_0_#581c87] flex items-center justify-center gap-2';
+                btnEnter.innerHTML = '<span>🚀</span> BUKA KELAS & BAGIKAN LINK';
+                hint.innerHTML = '*Pilih <b>Kelas & Mata Pelajaran</b>, lalu klik <b>Salin Link Siswa</b>. Siswa yang membuka link akan langsung masuk dan muncul di dasbor pemantauan Anda.';
+                btnGen.classList.remove('hidden');
+                btnShare.classList.remove('hidden');
+                gsheetBox.classList.remove('hidden');
+                lessonPicker.classList.remove('hidden');
+                document.getElementById('student-invite-banner').classList.add('hidden');
                 if (!document.getElementById('input-room-code').value.trim()) {
                     generateRandomRoomCode();
                 }
             } else {
                 btnStudent.className = 'py-2.5 px-3 rounded-xl bg-sky-500 text-white font-display font-bold text-xs sm:text-sm shadow transition-all';
                 btnTeacher.className = 'py-2.5 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all';
-                labelName.textContent = '🧑 Nama Petualang / Siswa:';
-                inputName.placeholder = 'Contoh: Budi Kelas 5A';
-                btnEnter.innerHTML = '<span>▶</span> MASUK DUNIA OBBY';
-                hint.innerHTML = '*Masukkan <b>Kode Ruang</b> yang dibagikan guru, lalu tunggu guru menekan tombol <b>Accept</b>.';
+                labelName.textContent = '🎒 Nama Lengkap Siswa:';
+                inputName.placeholder = 'Tulis namamu di sini...';
+                btnEnter.className = 'btn-3d w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg sm:text-xl shadow-[0_6px_0_#059669] flex items-center justify-center gap-2';
+                btnEnter.innerHTML = '<span>▶</span> MASUK KE KELAS SEKARANG';
+                hint.innerHTML = '*Masukkan <b>Kode Ruang</b> dari guru (atau buka link undangan dari guru), lalu klik <b>Masuk ke Kelas Sekarang</b>.';
+                btnGen.classList.add('hidden');
+                btnShare.classList.add('hidden');
+                gsheetBox.classList.add('hidden');
+
+                // Jika siswa datang lewat Link Undangan (?room=...), kelas & mapel sudah dikunci sesuai pilihan guru
+                if (window.isInvitedByLink) {
+                    lessonPicker.classList.add('hidden');
+                    document.getElementById('student-invite-banner').classList.remove('hidden');
+                } else {
+                    lessonPicker.classList.remove('hidden');
+                    document.getElementById('student-invite-banner').classList.add('hidden');
+                }
             }
         }
 
@@ -2263,24 +2330,31 @@
                 rawRoom = generateRandomRoomCode();
             }
 
+            if (window.userRole === 'student' && !rawName) {
+                showToast('⚠️ Tulis nama lengkapmu terlebih dahulu ya!');
+                document.getElementById('input-player-name').focus();
+                return;
+            }
+
             myPlayerName = rawName || (window.userRole === 'teacher' ? 'Guru Kelas' : ('Siswa #' + Math.floor(10 + Math.random() * 89)));
             myRoomCode = rawRoom;
+            window.isStudentApproved = true;
 
             buildActiveQuestions(selectedGrade, selectedSubj);
 
             const gradeLabel = selectedGrade === 'ALL' ? 'Kelas 1–6 SD' : `Kelas ${selectedGrade} SD`;
-            document.getElementById('hud-grade-badge').textContent = `🎓 ${gradeLabel}`;
+            const subjLabel = SUBJECT_LABELS[selectedSubj] || selectedSubj;
+            document.getElementById('hud-grade-badge').textContent = `🎓 ${gradeLabel} • ${subjLabel}`;
             document.getElementById('td-room-code').textContent = myRoomCode || 'OFFLINE';
             document.getElementById('lb-room-code').textContent = myRoomCode || '----';
-            document.getElementById('td-grade-info').textContent = gradeLabel;
+            document.getElementById('td-grade-info').textContent = `${gradeLabel} • ${subjLabel}`;
+            refreshRoomPreview();
 
             if (window.userRole === 'teacher') {
-                window.isStudentApproved = true;
                 document.getElementById('btn-teacher-dash').classList.remove('hidden');
                 document.getElementById('teacher-modal').classList.remove('hidden');
             } else {
                 document.getElementById('btn-teacher-dash').classList.add('hidden');
-                window.isStudentApproved = !myRoomCode;
             }
 
             if (myRoomCode) {
@@ -2289,19 +2363,17 @@
                 document.getElementById('leaderboard-panel').classList.remove('hidden');
 
                 if (window.MPBridge) {
-                    window.MPBridge.joinRoom(myRoomCode, myPlayerName, outfitIdx);
+                    window.MPBridge.joinRoom(myRoomCode, myPlayerName, outfitIdx, {
+                        grade: selectedGrade,
+                        subject: selectedSubj
+                    });
                 }
 
-                if (window.userRole === 'student' && !window.isStudentApproved) {
-                    document.getElementById('wait-student-name').textContent = myPlayerName;
-                    document.getElementById('wait-room-code').textContent = myRoomCode;
-                    document.getElementById('start-modal').classList.add('hidden');
-                    document.getElementById('waiting-approval-modal').classList.remove('hidden');
-                    gameStarted = false;
-                    return;
+                if (window.userRole === 'teacher') {
+                    showToast(`👩‍🏫 Ruang ${myRoomCode} Dibuka! Klik "Salin Link Siswa" untuk dibagikan.`);
+                } else {
+                    showToast(`🎉 Berhasil masuk ruang ${myRoomCode}! Selamat bermain, ${myPlayerName}!`);
                 }
-
-                showToast(`🌐 Ruang ${myRoomCode} Siap! Bagikan kode ke siswa.`);
             } else {
                 document.getElementById('hud-room-badge').classList.add('hidden');
                 document.getElementById('leaderboard-panel').classList.add('hidden');
@@ -2667,12 +2739,33 @@
             setupTouchControls();
             animate();
 
-            // Otomatis isi Kode Ruang jika siswa membuka dari Link Undangan (?room=XXXX)
+            // Cek apakah dibuka melalui Link Undangan Siswa (?room=XXXX&grade=...&subj=...)
             const params = new URLSearchParams(window.location.search);
             const urlRoom = params.get('room');
+            const urlGrade = params.get('grade');
+            const urlSubj = params.get('subj');
+
             if (urlRoom) {
+                const cleanCode = urlRoom.toUpperCase().slice(0, 6);
+                window.isInvitedByLink = true;
+                if (urlGrade) document.getElementById('select-grade').value = urlGrade;
+                if (urlSubj) document.getElementById('select-subject').value = urlSubj;
+
                 selectUserRole('student');
-                document.getElementById('input-room-code').value = urlRoom.toUpperCase().slice(0, 6);
+                const roomInput = document.getElementById('input-room-code');
+                roomInput.value = cleanCode;
+                roomInput.readOnly = true;
+
+                const gVal = document.getElementById('select-grade').value;
+                const sVal = document.getElementById('select-subject').value;
+                const gradeLabel = gVal === 'ALL' ? 'Kelas 1–6 SD' : `Kelas ${gVal} SD`;
+                const subjLabel = SUBJECT_LABELS[sVal] || sVal;
+
+                document.getElementById('invite-badge-room').textContent = `RUANG ${cleanCode}`;
+                document.getElementById('invite-badge-detail').textContent = `Materi dari Guru: ${subjLabel} (${gradeLabel}). Tulis namamu lalu masuk!`;
+            } else {
+                // Default awal untuk Guru membuat ruang kelas
+                selectUserRole('teacher');
             }
         };
     </script>
