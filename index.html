@@ -1,0 +1,2743 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Obby Kuis Edu 3D - Petualangan Gaya Roblox</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Fredoka & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #1e293b;
+            touch-action: none;
+        }
+
+        .font-display {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+
+        .btn-3d {
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.25) !important;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.88); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-5px); }
+        }
+        .animate-shake {
+            animation: shake 0.35s ease-in-out;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen overflow-hidden">
+
+    <!-- KANVAS DUNIA 3D ALA ROBLOX -->
+    <div id="game-canvas" class="absolute inset-0 w-full h-full z-0"></div>
+
+    <!-- TOP HUD (BAR STATUS GAYA ROBLOX) -->
+    <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 py-2.5 sm:px-5 pointer-events-none">
+        <!-- Kiri: Info Pemain & Stage Obby -->
+        <div class="flex items-center gap-2 sm:gap-3 pointer-events-auto bg-slate-900/80 backdrop-blur-md text-white px-3.5 py-2 rounded-2xl border border-white/15 shadow-lg">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-xl shadow border border-white/30">
+                🧱
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-display text-sm sm:text-lg font-bold tracking-tight leading-none">
+                        OBBY KUIS <span class="text-amber-400">3D</span>
+                    </h1>
+                    <span id="stage-badge" class="px-2 py-0.5 rounded-lg bg-sky-500/30 border border-sky-400/40 text-sky-300 font-display text-xs font-bold">
+                        Pos 1 / 6
+                    </span>
+                </div>
+                <div class="flex items-center gap-3 mt-1 text-[11px] sm:text-xs font-bold text-slate-300">
+                    <span class="flex items-center gap-1 text-amber-400">🪙 <span id="hud-coins">0</span></span>
+                    <span>•</span>
+                    <span class="flex items-center gap-1 text-emerald-400">⭐ Skor: <span id="hud-score">0</span></span>
+                    <span id="hud-grade-badge" class="px-2 py-0.5 rounded-md bg-sky-500/30 border border-sky-400/40 text-sky-200">
+                        🎓 Kelas 1-6 SD
+                    </span>
+                    <span id="hud-room-badge" class="hidden px-2 py-0.5 rounded-md bg-purple-500/30 border border-purple-400/40 text-purple-200">
+                        🌐 Ruang: <b id="hud-room-code">----</b>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Kanan: Tombol Kontrol Permainan -->
+        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+            <!-- Tombol Dasbor Pantau Guru (Muncul saat masuk sebagai Guru) -->
+            <button id="btn-teacher-dash" onclick="toggleTeacherDashboard()" class="hidden btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#581c87]">
+                <span>👩‍🏫</span>
+                <span>Pantau Siswa</span>
+            </button>
+
+            <!-- Tombol Mulai / Ulang Checkpoint -->
+            <button id="btn-respawn" onclick="respawnAtCheckpoint()" title="Kembali ke Checkpoint" class="btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#b45309]">
+                <span>🚩</span>
+                <span class="hidden sm:inline">Checkpoint</span>
+            </button>
+
+            <!-- Tombol Reset Total -->
+            <button id="btn-reset" onclick="resetFullGame()" title="Reset dari Awal" class="btn-3d flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#be123c]">
+                <svg class="w-4 h-4 stroke-current fill-none" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span class="hidden sm:inline">Reset</span>
+            </button>
+
+            <!-- Tombol Ganti Warna Avatar -->
+            <button onclick="cycleAvatarOutfit()" title="Ganti Kostum Avatar" class="btn-3d p-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold shadow-[0_4px_0_#3730a3]">
+                👕
+            </button>
+
+            <!-- Tombol Layar Penuh -->
+            <button onclick="toggleFullscreen()" title="Layar Penuh" class="btn-3d p-2 sm:px-3 sm:py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm shadow-[0_4px_0_#0369a1] flex items-center gap-1">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5 stroke-current fill-none" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                <span class="hidden md:inline">Layar Penuh</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- NOTIFIKASI MENGAMBANG (CHECKPOINT / JAWABAN / JATUH) -->
+    <div id="toast-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+        <div id="toast-content" class="px-5 py-2 rounded-2xl bg-slate-900/90 text-white font-display font-bold text-sm sm:text-base shadow-xl border border-white/20 backdrop-blur-md">
+            🚩 Checkpoint Tersimpan!
+        </div>
+    </div>
+
+    <!-- PAPAN SKOR MULTIPLAYER REAL-TIME (KANAN ATAS DI BAWAH TOMBOL) -->
+    <aside id="leaderboard-panel" class="hidden fixed top-16 right-3 sm:right-5 z-20 w-52 sm:w-60 bg-slate-900/80 backdrop-blur-md text-white rounded-2xl border border-white/15 p-3 shadow-xl pointer-events-auto">
+        <div class="flex items-center justify-between border-b border-white/15 pb-1.5 mb-2">
+            <span class="font-display text-xs sm:text-sm font-bold text-amber-400 flex items-center gap-1.5">
+                👥 Pemain di Ruang (<span id="player-count">1</span>)
+            </span>
+            <button onclick="copyRoomCode()" title="Salin Kode Ruang" class="text-[11px] bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-lg font-bold text-sky-300">
+                📋 Salin
+            </button>
+        </div>
+        <div id="leaderboard-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs">
+            <!-- Daftar pemain real-time -->
+        </div>
+    </aside>
+
+    <!-- KONTROL VIRTUAL LAYAR SENTUH ALA ROBLOX (JOYSTICK KIRI + LOMPAT KANAN) -->
+    <div id="touch-controls" class="fixed inset-0 z-10 pointer-events-none">
+        <!-- Area Joystick Virtual (Kiri Bawah) -->
+        <div id="joystick-zone" class="absolute bottom-5 left-5 sm:bottom-8 sm:left-8 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-white/15 backdrop-blur-sm border-2 border-white/30 flex items-center justify-center pointer-events-auto touch-none">
+            <div id="joystick-knob" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/80 shadow-lg border-2 border-slate-200 transition-transform duration-75"></div>
+        </div>
+
+        <!-- Petunjuk Putar Kamera (Tengah Bawah) -->
+        <div class="hidden sm:block absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-slate-900/60 text-white/90 text-xs font-semibold backdrop-blur-sm border border-white/10">
+            🕹️ WASD / Joystick untuk Jalan • Spasi / Tombol A untuk Lompat • Geser layar untuk Putar Kamera
+        </div>
+
+        <!-- Tombol Lompat & Interaksi (Kanan Bawah) -->
+        <div class="absolute bottom-5 right-5 sm:bottom-8 sm:right-8 flex flex-col items-end gap-3 pointer-events-auto">
+            <!-- Tombol Buka Soal (Muncul saat dekat Gerbang Kuis) -->
+            <button id="btn-interact" onclick="openNearbyQuizGate()" class="hidden btn-3d px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold text-sm sm:text-base shadow-[0_5px_0_#b45309] animate-bounce">
+                ❓ Jawab Soal Gerbang!
+            </button>
+
+            <!-- Tombol Lompat Besar -->
+            <button id="btn-jump" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-emerald-500/90 active:bg-emerald-400 text-white font-display font-bold text-lg sm:text-xl shadow-[0_6px_0_#065f46] border-4 border-white/50 flex flex-col items-center justify-center active:translate-y-1 transition-all touch-none">
+                <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
+                <span class="text-xs tracking-wider">LOMPAT</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL POP-UP GERBANG KUIS (SAAT MENYENTUH PINTU RINTANGAN) -->
+    <div id="quiz-modal" class="hidden fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div id="quiz-card" class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border-4 border-sky-400 animate-pop">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                <div class="flex items-center gap-2">
+                    <span class="w-9 h-9 rounded-xl bg-sky-500 text-white font-display font-bold flex items-center justify-center text-lg">❓</span>
+                    <div>
+                        <span id="quiz-gate-label" class="text-xs font-bold uppercase tracking-wider text-sky-600">Gerbang Rintangan #1</span>
+                        <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800 leading-none">Jawab untuk Membuka Jalan!</h3>
+                    </div>
+                </div>
+                <button onclick="closeQuizModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+            </div>
+
+            <!-- Pertanyaan -->
+            <div class="my-4 p-4 rounded-2xl bg-sky-50 border-2 border-sky-200 text-center">
+                <span id="quiz-subject-tag" class="inline-block mb-1.5 px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-[11px] uppercase tracking-wider">
+                    Mata Pelajaran SD
+                </span>
+                <p id="quiz-question-text" class="font-bold text-slate-800 text-base sm:text-xl leading-snug">
+                    Pertanyaan akan muncul di sini...
+                </p>
+            </div>
+
+            <!-- 4 Pilihan Jawaban -->
+            <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Diisi dinamis lewat JS -->
+            </div>
+
+            <div id="quiz-feedback" class="hidden mt-3 text-center font-bold text-sm py-2 px-3 rounded-xl"></div>
+        </div>
+    </div>
+
+    <!-- MODAL LAYAR MULAI (LOBBY MULTIPLAYER & PILIH KELAS + MAPEL SD) -->
+    <div id="start-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-7 text-center shadow-2xl border-4 border-amber-400 animate-pop my-auto">
+            <div class="w-16 h-16 mx-auto mb-2 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-4xl shadow-lg border-4 border-amber-200">
+                🧱
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mb-1">
+                Obby Kuis <span class="text-orange-500">Edu 3D</span>
+            </h2>
+            <p class="text-xs sm:text-sm font-semibold text-slate-600 mb-3">
+                Petualangan 3D Online Bersama & Pemantauan Guru!
+            </p>
+
+            <!-- Pilihan Peran: Siswa atau Guru Pemantau -->
+            <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200 mb-4">
+                <button type="button" id="role-btn-student" onclick="selectUserRole('student')" class="py-2 px-3 rounded-xl bg-sky-500 text-white font-display font-bold text-xs sm:text-sm shadow transition-all">
+                    🎒 Masuk Sebagai Siswa
+                </button>
+                <button type="button" id="role-btn-teacher" onclick="selectUserRole('teacher')" class="py-2 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all">
+                    👩‍🏫 Guru (Pemantau)
+                </button>
+            </div>
+
+            <!-- Form Pengaturan Pemain, Kelas, Mata Pelajaran SD & Kode Ruang -->
+            <div class="space-y-3 text-left mb-5">
+                <!-- Nama Siswa / Guru -->
+                <div>
+                    <label id="label-player-name" class="block text-xs font-bold text-slate-700 mb-1">🧑 Nama Petualang / Siswa:</label>
+                    <input id="input-player-name" type="text" maxlength="18" placeholder="Contoh: Budi Kelas 5A" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border-2 border-slate-200 focus:border-sky-500 focus:bg-white outline-none font-bold text-slate-800 text-sm">
+                </div>
+
+                <!-- Pilihan Kelas & Mata Pelajaran SD (2 Kolom Responsif) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">🎓 Pilih Kelas SD:</label>
+                        <select id="select-grade" class="w-full px-3 py-2.5 rounded-xl bg-amber-50 border-2 border-amber-200 focus:border-amber-500 outline-none font-bold text-slate-800 text-sm">
+                            <option value="ALL">🏫 Semua Kelas (1–6 SD)</option>
+                            <option value="1">1️⃣ Kelas 1 SD</option>
+                            <option value="2">2️⃣ Kelas 2 SD</option>
+                            <option value="3">3️⃣ Kelas 3 SD</option>
+                            <option value="4">4️⃣ Kelas 4 SD</option>
+                            <option value="5">5️⃣ Kelas 5 SD</option>
+                            <option value="6">6️⃣ Kelas 6 SD</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">📚 Pilih Pelajaran:</label>
+                        <select id="select-subject" class="w-full px-3 py-2.5 rounded-xl bg-sky-50 border-2 border-sky-200 focus:border-sky-500 outline-none font-bold text-slate-800 text-sm">
+                            <option value="ALL">🌟 Semua Mapel (Campuran)</option>
+                            <option value="MATEMATIKA">➗ Matematika</option>
+                            <option value="IPAS">🔬 IPAS (IPA & IPS)</option>
+                            <option value="BAHASA_INDONESIA">📖 Bahasa Indonesia</option>
+                            <option value="PPKN">🇮🇩 Pendidikan Pancasila</option>
+                            <option value="BAHASA_INGGRIS">🔤 Bahasa Inggris</option>
+                            <option value="PJOK_SBDP">🎨 Seni Budaya & PJOK</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Mode Bermain: Solo atau Multiplayer Ruang Kelas -->
+                <div class="p-3 rounded-2xl bg-indigo-50 border-2 border-indigo-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-indigo-900">🌐 Mode Multiplayer Kelas:</span>
+                        <span id="mp-status-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Siap Terhubung</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="input-room-code" type="text" maxlength="6" placeholder="Kode Ruang (Misal: SD01)" class="flex-1 px-3 py-2 rounded-xl bg-white border-2 border-indigo-200 focus:border-indigo-500 outline-none font-display font-bold uppercase text-slate-800 text-sm tracking-wider">
+                        <button type="button" onclick="generateRandomRoomCode()" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs shadow">
+                            🎲 Buat Kode
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-indigo-700 font-semibold mt-1.5">
+                        *Bagikan <b>Kode Ruang yang sama</b> kepada semua siswa & guru agar terhubung online dalam satu sesi kelas!
+                    </p>
+                </div>
+
+                <!-- Integrasi Google Spreadsheet (Apps Script Web App) -->
+                <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-emerald-900">📊 Google Spreadsheet (Apps Script):</span>
+                        <button type="button" onclick="toggleAppsScriptGuideModal()" class="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                            📜 Lihat Kode Apps Script
+                        </button>
+                    </div>
+                    <input id="input-gsheet-url" type="url" value="https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec" placeholder="Tempel URL Web App Apps Script (https://script.google.com/...)" class="w-full px-3 py-2 rounded-xl bg-white border-2 border-emerald-200 focus:border-emerald-500 outline-none font-semibold text-slate-800 text-xs">
+                    <p class="text-[11px] text-emerald-700 font-semibold mt-1">
+                        ✅ Terhubung ke Google Sheets Anda! Nilai siswa otomatis terkirim saat Finish.
+                    </p>
+                </div>
+            </div>
+
+            <button id="btn-enter-world" onclick="startObbyGame()" class="btn-3d w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg sm:text-xl shadow-[0_6px_0_#059669] flex items-center justify-center gap-2">
+                <span>▶</span> MASUK DUNIA OBBY
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL DASBOR PEMANTAUAN GURU REAL-TIME -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-purple-500 animate-pop overflow-hidden">
+            <!-- Header Dasbor Guru -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 bg-gradient-to-r from-purple-700 to-indigo-700 text-white">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-2xl">👩‍🏫</div>
+                    <div>
+                        <h3 class="font-display text-lg sm:text-xl font-bold leading-tight">Dasbor Pemantauan Kelas Real-Time</h3>
+                        <p class="text-xs text-purple-200 font-semibold">
+                            Kode Ruang: <span id="td-room-code" class="font-bold text-amber-300 tracking-wider">----</span> • <span id="td-grade-info">Kelas 1–6 SD</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="copyRoomCode()" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold">
+                        📋 Salin Kode
+                    </button>
+                    <button onclick="toggleAppsScriptGuideModal()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow">
+                        ⚙️ Setup Spreadsheet
+                    </button>
+                    <button onclick="syncAllStudentsToSheet()" class="px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-600 text-white text-xs font-bold shadow">
+                        ☁️ Kirim ke Sheets
+                    </button>
+                    <button onclick="exportTeacherReport()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-xs font-bold shadow">
+                        📊 Salin Rekap Nilai
+                    </button>
+                    <button onclick="toggleTeacherDashboard()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-bold">✕</button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Statistik Kelas -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-4 bg-slate-50 border-b border-slate-200">
+                <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500">👥 Siswa Aktif</div>
+                    <div id="td-stat-online" class="font-display text-2xl font-bold text-indigo-600">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500">🏆 Sudah Finish</div>
+                    <div id="td-stat-finished" class="font-display text-2xl font-bold text-emerald-600">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500">⭐ Rata-Rata Skor</div>
+                    <div id="td-stat-avg" class="font-display text-2xl font-bold text-amber-600">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                    <div class="text-[11px] font-bold text-slate-500">✅ Total Jawaban Benar</div>
+                    <div id="td-stat-correct" class="font-display text-2xl font-bold text-sky-600">0</div>
+                </div>
+            </div>
+
+            <!-- Panel Antrean Persetujuan Siswa Masuk (Waiting Lobby) -->
+            <div id="td-pending-box" class="hidden px-4 py-3 bg-amber-50 border-b-2 border-amber-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white font-display font-bold text-xs animate-pulse">
+                            🔔 Antrean Masuk (<span id="td-pending-count">0</span>)
+                        </span>
+                        <span class="text-xs font-bold text-amber-900">Siswa menunggu persetujuan guru untuk masuk arena:</span>
+                    </div>
+                    <button onclick="acceptAllPendingStudents()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow">
+                        ✅ Accept Semua Siswa
+                    </button>
+                </div>
+                <div id="td-pending-list" class="flex flex-wrap gap-2">
+                    <!-- Kartu siswa menunggu di sini -->
+                </div>
+            </div>
+
+            <!-- Tabel Progres Detail Setiap Siswa -->
+            <div class="flex-1 overflow-auto p-4">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b-2 border-slate-200 text-slate-600 font-bold">
+                            <th class="py-2.5 px-3">Peringkat & Nama Siswa</th>
+                            <th class="py-2.5 px-3 text-center">Posisi / Pos</th>
+                            <th class="py-2.5 px-3 text-center">Gerbang Terbuka</th>
+                            <th class="py-2.5 px-3 text-center">Benar / Salah</th>
+                            <th class="py-2.5 px-3 text-center">Skor</th>
+                            <th class="py-2.5 px-3 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="td-student-rows" class="divide-y divide-slate-100 font-semibold text-slate-800">
+                        <tr>
+                            <td colspan="6" class="py-8 text-center text-slate-400">Menunggu siswa bergabung ke kode ruang ini...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Kontrol Guru -->
+            <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-600 font-semibold">💡 Klik <b>✅ Accept</b> untuk mengizinkan siswa masuk ke arena 3D.</span>
+                <button onclick="toggleTeacherDashboard()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold">
+                    👁️ Lihat Arena 3D
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RUANG TUNGGU SISWA (MENUNGGU PERSETUJUAN GURU) -->
+    <div id="waiting-approval-modal" class="hidden fixed inset-0 z-50 bg-slate-900/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-amber-400 animate-pop">
+            <div class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-amber-100 border-4 border-amber-300 flex items-center justify-center text-4xl animate-bounce">
+                ⏳
+            </div>
+            <h2 class="font-display text-2xl font-bold text-slate-800 mb-1">
+                Menunggu Persetujuan Guru
+            </h2>
+            <p class="text-sm font-semibold text-slate-600 mb-4">
+                Halo <span id="wait-student-name" class="text-sky-600 font-bold">Siswa</span>! Permintaan masuk ke ruang <span id="wait-room-code" class="px-2 py-0.5 rounded-lg bg-purple-100 text-purple-700 font-display font-bold">----</span> sudah terkirim ke Dasbor Guru.
+            </p>
+            <div class="p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-200 text-xs font-bold text-sky-800 mb-5">
+                👩‍🏫 Permainan akan otomatis dimulai begitu guru menekan tombol <b>Accept</b>.
+            </div>
+            <button onclick="cancelWaitingLobby()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs sm:text-sm">
+                ← Kembali Ubah Nama / Kode Ruang
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL KEMENANGAN (FINISH MENARA OBBY) -->
+    <div id="win-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border-4 border-emerald-400 animate-pop">
+            <div class="text-6xl mb-2 animate-bounce">🏆</div>
+            <h2 class="font-display text-3xl font-bold text-slate-800 mb-1">
+                MISI OBBY SELESAI!
+            </h2>
+            <p class="text-slate-600 font-semibold text-sm sm:text-base mb-5">
+                Hebat! Kamu berhasil menaklukkan seluruh rintangan dan gerbang kuis!
+            </p>
+
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="p-3 rounded-2xl bg-amber-50 border-2 border-amber-200">
+                    <div class="text-xs font-bold text-amber-700">Koin Terkumpul</div>
+                    <div id="win-coins" class="font-display text-2xl font-bold text-amber-600">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border-2 border-emerald-200">
+                    <div class="text-xs font-bold text-emerald-700">Total Skor Edu</div>
+                    <div id="win-score" class="font-display text-2xl font-bold text-emerald-600">0</div>
+                </div>
+            </div>
+
+            <div id="win-sheet-status" class="hidden mb-4 px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs font-bold text-sky-700">
+                ⏳ Mengirim nilai ke Google Spreadsheet...
+            </div>
+
+            <button onclick="resetFullGame()" class="btn-3d w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-lg shadow-[0_5px_0_#059669]">
+                🔄 Main Lagi dari Awal
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL PANDUAN & KODE GOOGLE APPS SCRIPT (CODE.GS) -->
+    <div id="appscript-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border-4 border-emerald-500 animate-pop overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 bg-emerald-600 text-white">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📊</span>
+                    <div>
+                        <h3 class="font-display text-lg font-bold leading-tight">Hubungkan ke Google Spreadsheet</h3>
+                        <p class="text-xs text-emerald-100">Salin kode Google Apps Script di bawah ini ke Google Sheets Anda</p>
+                    </div>
+                </div>
+                <button onclick="toggleAppsScriptGuideModal()" class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 font-bold">✕</button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700">
+                <ol class="list-decimal list-inside space-y-1 font-semibold bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
+                    <li>Buka <b>Google Spreadsheet</b> baru, lalu klik menu <b>Ekstensi (Extensions) &rarr; Apps Script</b>.</li>
+                    <li>Hapus kode bawaan dan tempel kode di bawah ini, lalu klik ikon <b>Simpan (Save)</b>.</li>
+                    <li>Klik <b>Terapkan (Deploy) &rarr; Deployment baru (New deployment)</b> &rarr; pilih jenis <b>Aplikasi Web (Web app)</b>.</li>
+                    <li>Atur <i>Yang memiliki akses (Who has access)</i> menjadi <b>Siapa saja (Anyone)</b>, lalu klik <b>Terapkan</b> dan salin <b>URL Aplikasi Web</b>.</li>
+                </ol>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-slate-800">Kode Google Apps Script (Code.gs):</span>
+                        <button onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
+                            📋 Salin Kode Skrip
+                        </button>
+                    </div>
+                    <pre id="appscript-code-block" class="p-3 rounded-2xl bg-slate-900 text-emerald-300 font-mono text-[11px] sm:text-xs overflow-x-auto select-all leading-relaxed">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow([
+      "Waktu", "Kode Ruang", "Nama Siswa", "Kelas",
+      "Mata Pelajaran", "Pos", "Gerbang Terbuka",
+      "Jawaban Benar", "Jawaban Salah", "Koin", "Skor Akhir", "Status"
+    ]);
+    sheet.getRange(1, 1, 1, 12).setFontWeight("bold").setBackground("#d1fae5");
+  }
+
+  var data = JSON.parse(e.postData.contents);
+  var rows = Array.isArray(data) ? data : [data];
+
+  rows.forEach(function(item) {
+    sheet.appendRow([
+      new Date(),
+      item.roomCode || "-",
+      item.name || "Siswa",
+      item.grade || "-",
+      item.subject || "-",
+      item.stage || 1,
+      item.gatesCleared || 0,
+      item.correctCount || 0,
+      item.wrongCount || 0,
+      item.coins || 0,
+      item.score || 0,
+      item.status || "Selesai"
+    ]);
+  });
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "success", saved: rows.length }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">🔗 Tempel URL Web App Apps Script Anda di sini:</label>
+                    <input id="modal-gsheet-url" type="url" value="https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec" oninput="syncSheetUrlInputs(this.value)" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border-2 border-slate-300 focus:border-emerald-500 outline-none font-semibold text-slate-800 text-xs">
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex justify-end gap-2">
+                <button onclick="testAppsScriptConnection()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">
+                    🧪 Tes Kirim Data
+                </button>
+                <button onclick="toggleAppsScriptGuideModal()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+                    ✅ Simpan & Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDK UNTUK MULTIPLAYER REAL-TIME -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Bridge modul Firebase ke window agar dapat diakses loop animasi Three.js
+        window.MPBridge = {
+            enabled: false,
+            db: null,
+            auth: null,
+            userId: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'obby-kuis-edu-sd',
+            roomCode: '',
+            unsubscribe: null,
+            remotePlayersData: {},
+            lastSyncTime: 0,
+
+            async init() {
+                try {
+                    if (typeof __firebase_config === 'undefined') return;
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    this.auth = getAuth(app);
+                    this.db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(this.auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(this.auth);
+                    }
+
+                    this.userId = this.auth.currentUser?.uid || ('siswa-' + Math.random().toString(36).slice(2, 9));
+                    this.enabled = true;
+                } catch (err) {
+                    console.warn('Mode offline aktif:', err);
+                    this.enabled = false;
+                }
+            },
+
+            joinRoom(roomCode, playerName, outfitIndex) {
+                if (!this.enabled || !roomCode) return;
+                if (this.unsubscribe) {
+                    this.unsubscribe();
+                    this.unsubscribe = null;
+                }
+
+                this.roomCode = roomCode.toUpperCase().trim();
+                const playersCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`);
+
+                // Dengarkan perubahan posisi dan skor seluruh siswa di ruang yang sama
+                this.unsubscribe = onSnapshot(playersCol, (snapshot) => {
+                    const updated = {};
+                    snapshot.forEach(docSnap => {
+                        updated[docSnap.id] = docSnap.data();
+                    });
+                    this.remotePlayersData = updated;
+                    if (typeof window.onRemotePlayersUpdated === 'function') {
+                        window.onRemotePlayersUpdated(updated, this.userId);
+                    }
+                }, (error) => {
+                    console.error('Error sinkronisasi ruang:', error);
+                });
+
+                this.syncMyState(playerName, 0, 2, 0, Math.PI, outfitIndex, 0, 1, false, true);
+            },
+
+            async acceptStudent(targetUid) {
+                if (!this.enabled || !this.roomCode || !targetUid) return;
+                try {
+                    const targetRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, targetUid);
+                    await setDoc(targetRef, {
+                        approved: true,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                } catch (e) {
+                    console.error('Gagal menyetujui siswa:', e);
+                }
+            },
+
+            async syncMyState(name, x, y, z, rotY, outfit, score, stage, onGround, force = false, extraStats = {}) {
+                if (!this.enabled || !this.roomCode || !this.userId) return;
+                const now = performance.now();
+                if (!force && now - this.lastSyncTime < 140) return; // ~7 update/detik agar mulus dan hemat kuota
+                this.lastSyncTime = now;
+
+                try {
+                    const playerDocRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, this.userId);
+                    await setDoc(playerDocRef, {
+                        name: name || 'Siswa',
+                        role: extraStats.role || window.userRole || 'student',
+                        approved: extraStats.approved ?? window.isStudentApproved ?? false,
+                        x: Number(x.toFixed(2)),
+                        y: Number(y.toFixed(2)),
+                        z: Number(z.toFixed(2)),
+                        rotY: Number(rotY.toFixed(2)),
+                        outfit: outfit,
+                        score: score,
+                        stage: stage,
+                        gatesCleared: extraStats.gatesCleared ?? window.gatesClearedCount ?? 0,
+                        correctCount: extraStats.correctCount ?? window.correctAnswersCount ?? 0,
+                        wrongCount: extraStats.wrongCount ?? window.wrongAnswersCount ?? 0,
+                        finished: extraStats.finished ?? window.gameFinished ?? false,
+                        onGround: onGround,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                } catch (e) {
+                    // Abaikan error jaringan sesaat
+                }
+            },
+
+            async leaveRoom() {
+                if (!this.enabled || !this.roomCode || !this.userId) return;
+                try {
+                    const playerDocRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, this.userId);
+                    await deleteDoc(playerDocRef);
+                } catch (e) {}
+            }
+        };
+// ... existing code ... -->
+        let myPlayerName = 'Petualang SD';
+        let myRoomCode = '';
+        let googleSheetWebAppUrl = 'https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec';
+        window.userRole = 'student'; // 'student' | 'teacher'
+        window.isStudentApproved = false;
+        window.gatesClearedCount = 0;
+        window.correctAnswersCount = 0;
+        window.wrongAnswersCount = 0;
+        let latestClassroomStudents = [];
+        let latestPendingStudents = [];
+// ... existing code ... -->
+        window.onRemotePlayersUpdated = function(allPlayers, myUid) {
+            const now = Date.now();
+            const activeEntries = [];
+
+            Object.entries(allPlayers).forEach(([uid, pData]) => {
+                // Abaikan data pemain yang sudah tidak aktif > 35 detik
+                if (pData.updatedAt && now - pData.updatedAt > 35000 && uid !== myUid) {
+                    if (remoteAvatars[uid]) {
+                        scene.remove(remoteAvatars[uid].root);
+                        delete remoteAvatars[uid];
+                    }
+                    return;
+                }
+
+                activeEntries.push({ uid, ...pData });
+
+                // Cek apakah siswa ini sendiri baru saja di-Accept oleh guru
+                if (uid === myUid) {
+                    if (window.userRole === 'student' && myRoomCode && pData.approved === true && !window.isStudentApproved) {
+                        window.isStudentApproved = true;
+                        gameStarted = true;
+                        document.getElementById('waiting-approval-modal').classList.add('hidden');
+                        showToast('✅ Guru telah menyetujui! Selamat bermain!');
+                    }
+                    return; // Diri sendiri dirender oleh avatar utama
+                }
+
+                // Jika pengguna tersebut adalah guru pemantau atau belum di-Accept, jangan tampilkan avatarnya di arena 3D
+                if (pData.role === 'teacher' || !pData.approved) {
+                    if (remoteAvatars[uid]) {
+                        scene.remove(remoteAvatars[uid].root);
+                        delete remoteAvatars[uid];
+                    }
+                    return;
+                }
+
+                if (!remoteAvatars[uid]) {
+                    spawnRemoteAvatar(uid, pData);
+                } else {
+                    const ra = remoteAvatars[uid];
+                    ra.targetPos.set(pData.x || 0, pData.y || 2, pData.z || 0);
+                    ra.targetRotY = pData.rotY || Math.PI;
+                    ra.onGround = pData.onGround !== false;
+                    const pal = OUTFIT_PALETTES[(pData.outfit || 0) % OUTFIT_PALETTES.length];
+                    ra.shirtMat.color.setHex(pal.shirt);
+                    ra.pantsMat.color.setHex(pal.pants);
+                    ra.skinMat.color.setHex(pal.skin);
+                }
+            });
+
+            // Hapus avatar pemain yang sudah keluar ruang
+            Object.keys(remoteAvatars).forEach(uid => {
+                if (!allPlayers[uid]) {
+                    scene.remove(remoteAvatars[uid].root);
+                    delete remoteAvatars[uid];
+                }
+            });
+
+            // Pisahkan siswa yang menunggu persetujuan (pending) vs siswa yang sudah diterima (approved)
+            const allStudents = activeEntries.filter(p => p.role !== 'teacher');
+            const pendingStudents = allStudents.filter(p => !p.approved);
+            const approvedStudents = allStudents.filter(p => p.approved === true);
+
+            latestPendingStudents = pendingStudents;
+            approvedStudents.sort((a, b) => (b.score || 0) - (a.score || 0));
+            latestClassroomStudents = approvedStudents;
+
+            // Render Antrean Persetujuan Guru
+            const pendingBox = document.getElementById('td-pending-box');
+            const pendingList = document.getElementById('td-pending-list');
+            document.getElementById('td-pending-count').textContent = pendingStudents.length;
+
+            if (pendingStudents.length > 0) {
+                pendingBox.classList.remove('hidden');
+                pendingList.innerHTML = pendingStudents.map(s => `
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border-2 border-amber-300 shadow-sm">
+                        <span class="font-bold text-slate-800 text-xs">🎒 ${s.name || 'Siswa'}</span>
+                        <button onclick="acceptSingleStudent('${s.uid}', '${(s.name || 'Siswa').replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-sm">
+                            ✅ Accept
+                        </button>
+                    </div>
+                `).join('');
+            } else {
+                pendingBox.classList.add('hidden');
+                pendingList.innerHTML = '';
+            }
+
+            document.getElementById('player-count').textContent = approvedStudents.length;
+            const listEl = document.getElementById('leaderboard-list');
+            listEl.innerHTML = approvedStudents.map((p, idx) => {
+                const isMe = p.uid === myUid;
+                const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '🏃'));
+                return `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl ${isMe ? 'bg-amber-500/25 border border-amber-400/50' : 'bg-white/10'}">
+                        <div class="truncate pr-2 font-bold">
+                            <span>${medal}</span>
+                            <span class="${isMe ? 'text-amber-300' : 'text-white'}">${p.name || 'Siswa'}</span>
+                        </div>
+                        <span class="font-display font-bold text-emerald-400 shrink-0">${p.score || 0}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Perbarui Tabel Dasbor Pemantauan Guru Real-Time (Hanya siswa yang sudah di-Accept)
+            const finishedCount = approvedStudents.filter(s => s.finished).length;
+            const totalScore = approvedStudents.reduce((acc, s) => acc + (s.score || 0), 0);
+            const totalCorrect = approvedStudents.reduce((acc, s) => acc + (s.correctCount || 0), 0);
+            const avgScore = approvedStudents.length ? Math.round(totalScore / approvedStudents.length) : 0;
+
+            document.getElementById('td-stat-online').textContent = approvedStudents.length;
+            document.getElementById('td-stat-finished').textContent = finishedCount;
+            document.getElementById('td-stat-avg').textContent = avgScore;
+            document.getElementById('td-stat-correct').textContent = totalCorrect;
+
+            const tbody = document.getElementById('td-student-rows');
+            if (approvedStudents.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada siswa yang di-Accept di ruang <b>${myRoomCode}</b>.</td></tr>`;
+            } else {
+                tbody.innerHTML = approvedStudents.map((s, idx) => {
+                    const statusBadge = s.finished
+                        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">🏆 Selesai</span>`
+                        : `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">🏃 Aktif Bermain</span>`;
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-3 font-bold">${idx + 1}. ${s.name || 'Siswa'}</td>
+                            <td class="py-2.5 px-3 text-center">Pos ${s.stage || 1} / 4</td>
+                            <td class="py-2.5 px-3 text-center">🔓 ${s.gatesCleared || 0} / 4</td>
+                            <td class="py-2.5 px-3 text-center">
+                                <span class="text-emerald-600 font-bold">${s.correctCount || 0}✓</span> / 
+                                <span class="text-rose-500 font-bold">${s.wrongCount || 0}✗</span>
+                            </td>
+                            <td class="py-2.5 px-3 text-center font-display font-bold text-amber-600">${s.score || 0}</td>
+                            <td class="py-2.5 px-3 text-right">${statusBadge}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        };
+
+        async function acceptSingleStudent(uid, studentName) {
+            if (!window.MPBridge) return;
+            await window.MPBridge.acceptStudent(uid);
+            showToast(`✅ ${studentName} telah diterima masuk!`);
+        }
+
+        async function acceptAllPendingStudents() {
+            if (!window.MPBridge || latestPendingStudents.length === 0) return;
+            const count = latestPendingStudents.length;
+            await Promise.all(latestPendingStudents.map(s => window.MPBridge.acceptStudent(s.uid)));
+            showToast(`✅ ${count} siswa diterima masuk ke arena!`);
+        }
+
+        function cancelWaitingLobby() {
+            if (window.MPBridge) window.MPBridge.leaveRoom();
+            window.isStudentApproved = false;
+            gameStarted = false;
+            document.getElementById('waiting-approval-modal').classList.add('hidden');
+            document.getElementById('start-modal').classList.remove('hidden');
+        }
+            },
+
+            async leaveRoom() {
+                if (!this.enabled || !this.roomCode || !this.userId) return;
+                try {
+                    const playerDocRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', `obby_room_${this.roomCode}`, this.userId);
+                    await deleteDoc(playerDocRef);
+                } catch (e) {}
+            }
+        };
+
+        window.MPBridge.init();
+        window.addEventListener('beforeunload', () => {
+            if (window.MPBridge) window.MPBridge.leaveRoom();
+        });
+    </script>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. BANK SOAL LENGKAP BERDASARKAN KELAS (1-6 SD) & MATA PELAJARAN
+         * ============================================================================
+         */
+        const SD_QUESTION_BANK = [
+            // --- MATEMATIKA (Kelas 1 - 6 SD) ---
+            { grade: '1', key: 'MATEMATIKA', subject: 'Matematika • Kelas 1 SD', q: 'Berapakah hasil dari 8 + 7?', opts: ['14', '15', '16', '13'], ans: 1 },
+            { grade: '1', key: 'MATEMATIKA', subject: 'Matematika • Kelas 1 SD', q: 'Benda yang berbentuk lingkaran adalah ...', opts: ['Buku tulis', 'Roda sepeda', 'Papan tulis', 'Kotak pensil'], ans: 1 },
+            { grade: '2', key: 'MATEMATIKA', subject: 'Matematika • Kelas 2 SD', q: 'Berapakah hasil dari 35 - 12?', opts: ['23', '22', '24', '13'], ans: 0 },
+            { grade: '2', key: 'MATEMATIKA', subject: 'Matematika • Kelas 2 SD', q: 'Perkalian 4 × 5 sama artinya dengan penjumlahan ...', opts: ['4 + 5', '5 + 5 + 5 + 5', '4 + 4 + 4', '5 + 4 + 5'], ans: 1 },
+            { grade: '3', key: 'MATEMATIKA', subject: 'Matematika • Kelas 3 SD', q: 'Berapakah hasil dari 12 × 6?', opts: ['72', '62', '82', '66'], ans: 0 },
+            { grade: '3', key: 'MATEMATIKA', subject: 'Matematika • Kelas 3 SD', q: '2 jam + 30 menit sama dengan berapa menit?', opts: ['120 menit', '150 menit', '130 menit', '90 menit'], ans: 1 },
+            { grade: '4', key: 'MATEMATIKA', subject: 'Matematika • Kelas 4 SD', q: 'Pecahan 1/2 senilai dengan pecahan ...', opts: ['2/3', '3/4', '2/4', '1/3'], ans: 2 },
+            { grade: '4', key: 'MATEMATIKA', subject: 'Matematika • Kelas 4 SD', q: 'Keliling persegi yang memiliki panjang sisi 9 cm adalah ...', opts: ['18 cm', '27 cm', '36 cm', '81 cm'], ans: 2 },
+            { grade: '5', key: 'MATEMATIKA', subject: 'Matematika • Kelas 5 SD', q: 'Volume kubus yang memiliki panjang rusuk 5 cm adalah ...', opts: ['25 cm³', '100 cm³', '125 cm³', '150 cm³'], ans: 2 },
+            { grade: '5', key: 'MATEMATIKA', subject: 'Matematika • Kelas 5 SD', q: 'Berapakah hasil dari 144 dibagi 12?', opts: ['12', '14', '11', '16'], ans: 0 },
+            { grade: '6', key: 'MATEMATIKA', subject: 'Matematika • Kelas 6 SD', q: 'Hasil dari -15 + 25 adalah ...', opts: ['-10', '10', '40', '-40'], ans: 1 },
+            { grade: '6', key: 'MATEMATIKA', subject: 'Matematika • Kelas 6 SD', q: 'Luas lingkaran dengan jari-jari 7 cm (π = 22/7) adalah ...', opts: ['44 cm²', '154 cm²', '88 cm²', '77 cm²'], ans: 1 },
+
+            // --- IPAS / IPA & IPS (Kelas 1 - 6 SD) ---
+            { grade: '1', key: 'IPAS', subject: 'IPAS • Kelas 1 SD', q: 'Bagian tubuh yang kita gunakan untuk mendengar suara adalah ...', opts: ['Mata', 'Hidung', 'Telinga', 'Mulut'], ans: 2 },
+            { grade: '1', key: 'IPAS', subject: 'IPAS • Kelas 1 SD', q: 'Hewan yang berkaki empat dan suka makan rumput adalah ...', opts: ['Ayam', 'Sapi', 'Ikan', 'Burung'], ans: 1 },
+            { grade: '2', key: 'IPAS', subject: 'IPAS • Kelas 2 SD', q: 'Benda cair jika dipindahkan ke dalam gelas maka bentuknya seperti ...', opts: ['Bola', 'Gelas', 'Kotak', 'Piring'], ans: 1 },
+            { grade: '2', key: 'IPAS', subject: 'IPAS • Kelas 2 SD', q: 'Matahari terbit pada pagi hari dari sebelah ...', opts: ['Barat', 'Utara', 'Selatan', 'Timur'], ans: 3 },
+            { grade: '3', key: 'IPAS', subject: 'IPAS • Kelas 3 SD', q: 'Perubahan wujud benda dari cair menjadi gas disebut ...', opts: ['Membeku', 'Mencair', 'Menguap', 'Menyublim'], ans: 2 },
+            { grade: '3', key: 'IPAS', subject: 'IPAS • Kelas 3 SD', q: 'Hewan yang dapat hidup di air dan darat disebut hewan ...', opts: ['Reptil', 'Amfibi', 'Mamalia', 'Unggas'], ans: 1 },
+            { grade: '4', key: 'IPAS', subject: 'IPAS • Kelas 4 SD', q: 'Proses tumbuhan membuat makanan dengan bantuan cahaya matahari disebut ...', opts: ['Respirasi', 'Fotosintesis', 'Adaptasi', 'Evaporasi'], ans: 1 },
+            { grade: '4', key: 'IPAS', subject: 'IPAS • Kelas 4 SD', q: 'Bagian tumbuhan yang berfungsi menyerap air dan mineral dari tanah adalah ...', opts: ['Daun', 'Batang', 'Akar', 'Bunga'], ans: 2 },
+            { grade: '5', key: 'IPAS', subject: 'IPAS • Kelas 5 SD', q: 'Organ pernapasan utama pada manusia adalah ...', opts: ['Jantung', 'Paru-paru', 'Lambung', 'Ginjal'], ans: 1 },
+            { grade: '5', key: 'IPAS', subject: 'IPAS • Kelas 5 SD', q: 'Hubungan saling menguntungkan antara lebah dan bunga disebut simbiosis ...', opts: ['Parasitisme', 'Komensalisme', 'Mutualisme', 'Netralisme'], ans: 2 },
+            { grade: '6', key: 'IPAS', subject: 'IPAS • Kelas 6 SD', q: 'Planet terbesar dalam tata surya kita adalah ...', opts: ['Bumi', 'Mars', 'Jupiter', 'Saturnus'], ans: 2 },
+            { grade: '6', key: 'IPAS', subject: 'IPAS • Kelas 6 SD', q: 'Perputaran Bumi mengelilingi Matahari disebut ...', opts: ['Rotasi Bumi', 'Revolusi Bumi', 'Gerhana Bulan', 'Pasang Surut'], ans: 1 },
+
+            // --- BAHASA INDONESIA (Kelas 1 - 6 SD) ---
+            { grade: '1', key: 'BAHASA_INDONESIA', subject: 'Bahasa Indonesia • Kelas 1 SD', q: 'Huruf vokal dalam kata "BOLA" adalah ...', opts: ['B dan L', 'O dan A', 'B dan O', 'L dan A'], ans: 1 },
+            { grade: '2', key: 'BAHASA_INDONESIA', subject: 'Bahasa Indonesia • Kelas 2 SD', q: 'Tanda baca yang dipakai di akhir kalimat tanya adalah ...', opts: ['Tanda seru (!)', 'Tanda titik (.)', 'Tanda tanya (?)', 'Tanda koma (,)'], ans: 2 },
+            { grade: '3', key: 'BAHASA_INDONESIA', subject: 'Bahasa Indonesia • Kelas 3 SD', q: 'Lawan kata (antonim) dari kata "rajin" adalah ...', opts: ['Giat', 'Tekun', 'Malas', 'Cerdas'], ans: 2 },
+            { grade: '4', key: 'BAHASA_INDONESIA', subject: 'Bahasa Indonesia • Kelas 4 SD', q: 'Kata tanya yang digunakan untuk menanyakan tempat adalah ...', opts: ['Kapan', 'Di mana', 'Mengapa', 'Siapa'], ans: 1 },
+            { grade: '5', key: 'BAHASA_INDONESIA', subject: 'Bahasa Indonesia • Kelas 5 SD', q: 'Tokoh utama yang memiliki sifat baik dalam cerita disebut ...', opts: ['Antagonis', 'Protagonis', 'Figuran', 'Narator'], ans: 1 },
+            { grade: '6', key: 'BAHASA_INDONESIA', subject: 'Bahasa Indonesia • Kelas 6 SD', q: 'Kalimat utama dalam sebuah paragraf biasanya memuat ...', opts: ['Ide pokok', 'Daftar pustaka', 'Judul buku', 'Nama pengarang'], ans: 0 },
+
+            // --- PENDIDIKAN PANCASILA / PPKn (Kelas 1 - 6 SD) ---
+            { grade: '1', key: 'PPKN', subject: 'Pendidikan Pancasila • Kelas 1 SD', q: 'Lambang sila pertama Pancasila adalah ...', opts: ['Pohon Beringin', 'Bintang', 'Rantai Emas', 'Padi dan Kapas'], ans: 1 },
+            { grade: '2', key: 'PPKN', subject: 'Pendidikan Pancasila • Kelas 2 SD', q: 'Warna bendera negara Indonesia adalah ...', opts: ['Merah dan Putih', 'Putih dan Biru', 'Merah dan Kuning', 'Hijau dan Putih'], ans: 0 },
+            { grade: '3', key: 'PPKN', subject: 'Pendidikan Pancasila • Kelas 3 SD', q: 'Semboyan negara Indonesia pada pita Garuda Pancasila adalah ...', opts: ['Tut Wuri Handayani', 'Garuda Pancasila', 'Indonesia Raya', 'Bhinneka Tunggal Ika'], ans: 3 },
+            { grade: '4', key: 'PPKN', subject: 'Pendidikan Pancasila • Kelas 4 SD', q: 'Lambang sila ke-3 Pancasila (Persatuan Indonesia) adalah ...', opts: ['Bintang', 'Rantai Emas', 'Pohon Beringin', 'Padi dan Kapas'], ans: 2 },
+            { grade: '5', key: 'PPKN', subject: 'Pendidikan Pancasila • Kelas 5 SD', q: 'Musyawarah dilakukan untuk mencapai keputusan bersama yang disebut ...', opts: ['Mufakat', 'Voting', 'Perdebatan', 'Persaingan'], ans: 0 },
+            { grade: '6', key: 'PPKN', subject: 'Pendidikan Pancasila • Kelas 6 SD', q: 'Hari lahir Pancasila diperingati setiap tanggal ...', opts: ['17 Agustus', '1 Juni', '28 Oktober', '2 Mei'], ans: 1 },
+
+            // --- BAHASA INGGRIS (Kelas 1 - 6 SD) ---
+            { grade: '1', key: 'BAHASA_INGGRIS', subject: 'Bahasa Inggris • Kelas 1 SD', q: 'Warna "Hijau" dalam bahasa Inggris adalah ...', opts: ['Yellow', 'Blue', 'Green', 'Purple'], ans: 2 },
+            { grade: '2', key: 'BAHASA_INGGRIS', subject: 'Bahasa Inggris • Kelas 2 SD', q: 'Bahasa Inggris dari hewan "Kucing" adalah ...', opts: ['Dog', 'Cat', 'Bird', 'Fish'], ans: 1 },
+            { grade: '3', key: 'BAHASA_INGGRIS', subject: 'Bahasa Inggris • Kelas 3 SD', q: '"Good Morning" artinya dalam bahasa Indonesia adalah ...', opts: ['Selamat siang', 'Selamat malam', 'Selamat pagi', 'Selamat sore'], ans: 2 },
+            { grade: '4', key: 'BAHASA_INGGRIS', subject: 'Bahasa Inggris • Kelas 4 SD', q: 'Angka "Fifteen" dalam bahasa Indonesia adalah ...', opts: ['5', '15', '50', '55'], ans: 1 },
+            { grade: '5', key: 'BAHASA_INGGRIS', subject: 'Bahasa Inggris • Kelas 5 SD', q: 'Bahasa Inggris dari kata "Perpustakaan" adalah ...', opts: ['Laboratory', 'Library', 'Canteen', 'Classroom'], ans: 1 },
+            { grade: '6', key: 'BAHASA_INGGRIS', subject: 'Bahasa Inggris • Kelas 6 SD', q: '"I eat breakfast in the ..." (Saya sarapan di ...)', opts: ['Morning', 'Night', 'Midnight', 'Evening'], ans: 0 },
+
+            // --- SENI BUDAYA & PJOK (Kelas 1 - 6 SD) ---
+            { grade: '1', key: 'PJOK_SBDP', subject: 'Seni Budaya & PJOK • Kelas 1 SD', q: 'Lagu kebangsaan negara Indonesia berjudul ...', opts: ['Bagimu Negeri', 'Indonesia Raya', 'Garuda Pancasila', 'Halo-Halo Bandung'], ans: 1 },
+            { grade: '2', key: 'PJOK_SBDP', subject: 'Seni Budaya & PJOK • Kelas 2 SD', q: 'Sebelum berolahraga sebaiknya kita melakukan ... agar otot tidak cedera.', opts: ['Pendinginan', 'Pemanasan', 'Tidur', 'Makan berat'], ans: 1 },
+            { grade: '3', key: 'PJOK_SBDP', subject: 'Seni Budaya & PJOK • Kelas 3 SD', q: 'Warna primer (warna dasar) terdiri dari merah, kuning, dan ...', opts: ['Hijau', 'Biru', 'Ungu', 'Oranye'], ans: 1 },
+            { grade: '4', key: 'PJOK_SBDP', subject: 'Seni Budaya & PJOK • Kelas 4 SD', q: 'Alat musik tradisional Angklung berasal dari daerah ...', opts: ['Jawa Barat', 'Bali', 'Papua', 'Aceh'], ans: 0 },
+            { grade: '5', key: 'PJOK_SBDP', subject: 'Seni Budaya & PJOK • Kelas 5 SD', q: 'Gerakan berpindah tempat seperti berlari dan melompat disebut gerak ...', opts: ['Non-lokomotor', 'Lokomotor', 'Manipulatif', 'Statis'], ans: 1 },
+            { grade: '6', key: 'PJOK_SBDP', subject: 'Seni Budaya & PJOK • Kelas 6 SD', q: 'Jumlah pemain inti dalam satu tim sepak bola adalah ... orang.', opts: ['9', '10', '11', '12'], ans: 2 }
+        ];
+
+        let activeQuestionsList = [];
+
+        function buildActiveQuestions(gradeKey = 'ALL', subjectKey = 'ALL') {
+            let pool = SD_QUESTION_BANK.filter(item => {
+                const matchGrade = (gradeKey === 'ALL' || item.grade === gradeKey);
+                const matchSubj = (subjectKey === 'ALL' || item.key === subjectKey);
+                return matchGrade && matchSubj;
+            });
+
+            // Jika kombinasi kelas & mapel tertentu jumlah soalnya kurang dari 4, lengkapi dengan soal dari kelas yang sama agar 4 gerbang tetap unik
+            if (pool.length < 4 && gradeKey !== 'ALL') {
+                const sameGradeExtras = SD_QUESTION_BANK.filter(item => item.grade === gradeKey && !pool.includes(item));
+                pool.push(...sameGradeExtras);
+            }
+            if (pool.length === 0) {
+                pool = [...SD_QUESTION_BANK];
+            }
+
+            // Acak urutan soal agar setiap ronde selalu bervariasi
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            activeQuestionsList = pool;
+        }
+        buildActiveQuestions('ALL', 'ALL');
+
+        /**
+         * ============================================================================
+         * 2. AUDIO SYNTHESIZER (EFEK LOMPAT, KOIN, PINTU TERBUKA & MENANG)
+         * ============================================================================
+         */
+        class SoundEffects {
+            constructor() {
+                this.ctx = null;
+            }
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            }
+            playJump() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.19);
+            }
+            playCoin() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [987.77, 1318.51].forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.06);
+                    gain.gain.setValueAtTime(0.15, now + idx * 0.06);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.06);
+                    osc.stop(now + idx * 0.06 + 0.24);
+                });
+            }
+            playUnlock() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.07);
+                    gain.gain.setValueAtTime(0.18, now + idx * 0.07);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.25);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.07);
+                    osc.stop(now + idx * 0.07 + 0.26);
+                });
+            }
+            playFall() {
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.linearRampToValueAtTime(90, now + 0.35);
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            }
+        }
+        const sfx = new SoundEffects();
+
+        /**
+         * ============================================================================
+         * 3. STATE GAME & KONTROL INPUT (JOYSTICK + KEYBOARD + KAMERA 360)
+         * ============================================================================
+         */
+        let gameStarted = false;
+        let gameFinished = false;
+        let coinsCollected = 0;
+        let eduScore = 0;
+        let currentStage = 1;
+        let activeGateIndex = -1;
+        let nearbyGateIndex = -1;
+        let myPlayerName = 'Petualang SD';
+        let myRoomCode = '';
+        let googleSheetWebAppUrl = 'https://script.google.com/macros/s/AKfycbzPgZbK441xqMZ4IzIt10X2ILlUgmpW-dd5Kl0SWoXFx9_4Di-MujV3sxeEntnXaGQR/exec';
+        window.userRole = 'student'; // 'student' | 'teacher'
+        window.gatesClearedCount = 0;
+        window.correctAnswersCount = 0;
+        window.wrongAnswersCount = 0;
+        let latestClassroomStudents = [];
+
+        function toggleAppsScriptGuideModal() {
+            const modal = document.getElementById('appscript-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) {
+                document.getElementById('modal-gsheet-url').value = googleSheetWebAppUrl || document.getElementById('input-gsheet-url').value;
+            }
+        }
+
+        function syncSheetUrlInputs(val) {
+            googleSheetWebAppUrl = val.trim();
+            document.getElementById('input-gsheet-url').value = googleSheetWebAppUrl;
+            document.getElementById('modal-gsheet-url').value = googleSheetWebAppUrl;
+        }
+
+        function copyAppsScriptCode() {
+            const codeText = document.getElementById('appscript-code-block').innerText;
+            const temp = document.createElement('textarea');
+            temp.value = codeText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('📋 Kode Google Apps Script Disalin!');
+        }
+
+        async function postDataToGoogleSheet(payload, showBanner = true) {
+            const url = (googleSheetWebAppUrl || document.getElementById('input-gsheet-url').value || '').trim();
+            if (!url) {
+                if (showBanner) showToast('⚠️ URL Apps Script belum diisi! Klik Setup Spreadsheet.');
+                return false;
+            }
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                if (showBanner) showToast('✅ Data Berhasil Dikirim ke Google Spreadsheet!');
+                return true;
+            } catch (err) {
+                console.error('Gagal mengirim ke Spreadsheet:', err);
+                if (showBanner) showToast('❌ Gagal mengirim ke Spreadsheet. Periksa URL Web App.');
+                return false;
+            }
+        }
+
+        async function testAppsScriptConnection() {
+            const gradeVal = document.getElementById('select-grade').value;
+            const subjVal = document.getElementById('select-subject').value;
+            await postDataToGoogleSheet({
+                roomCode: myRoomCode || 'TES-01',
+                name: myPlayerName || 'Tes Koneksi Guru',
+                grade: gradeVal === 'ALL' ? 'Semua Kelas SD' : `Kelas ${gradeVal} SD`,
+                subject: subjVal,
+                stage: 1,
+                gatesCleared: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                coins: 0,
+                score: 100,
+                status: 'Tes Koneksi Berhasil'
+            }, true);
+        }
+
+        async function syncAllStudentsToSheet() {
+            const gradeVal = document.getElementById('select-grade').value;
+            const subjVal = document.getElementById('select-subject').value;
+            const gradeLabel = gradeVal === 'ALL' ? 'Kelas 1-6 SD' : `Kelas ${gradeVal} SD`;
+
+            const records = latestClassroomStudents.length > 0
+                ? latestClassroomStudents.map(s => ({
+                    roomCode: myRoomCode || '-',
+                    name: s.name || 'Siswa',
+                    grade: gradeLabel,
+                    subject: subjVal,
+                    stage: s.stage || 1,
+                    gatesCleared: s.gatesCleared || 0,
+                    correctCount: s.correctCount || 0,
+                    wrongCount: s.wrongCount || 0,
+                    coins: 0,
+                    score: s.score || 0,
+                    status: s.finished ? 'Selesai (Finish)' : 'Aktif Bermain'
+                }))
+                : [{
+                    roomCode: myRoomCode || '-',
+                    name: myPlayerName,
+                    grade: gradeLabel,
+                    subject: subjVal,
+                    stage: currentStage,
+                    gatesCleared: window.gatesClearedCount,
+                    correctCount: window.correctAnswersCount,
+                    wrongCount: window.wrongAnswersCount,
+                    coins: coinsCollected,
+                    score: eduScore,
+                    status: gameFinished ? 'Selesai (Finish)' : 'Aktif Bermain'
+                }];
+
+            await postDataToGoogleSheet(records, true);
+        }
+
+        function selectUserRole(role) {
+            window.userRole = role;
+            const btnStudent = document.getElementById('role-btn-student');
+            const btnTeacher = document.getElementById('role-btn-teacher');
+            const labelName = document.getElementById('label-player-name');
+            const inputName = document.getElementById('input-player-name');
+            const btnEnter = document.getElementById('btn-enter-world');
+
+            if (role === 'teacher') {
+                btnTeacher.className = 'py-2 px-3 rounded-xl bg-purple-600 text-white font-display font-bold text-xs sm:text-sm shadow transition-all';
+                btnStudent.className = 'py-2 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all';
+                labelName.textContent = '👩‍🏫 Nama Guru / Wali Kelas:';
+                inputName.placeholder = 'Contoh: Ibu Siti (Guru Kelas 5)';
+                btnEnter.innerHTML = '<span>📊</span> BUKA RUANG & PANTAU SISWA';
+                if (!document.getElementById('input-room-code').value.trim()) {
+                    generateRandomRoomCode();
+                }
+            } else {
+                btnStudent.className = 'py-2 px-3 rounded-xl bg-sky-500 text-white font-display font-bold text-xs sm:text-sm shadow transition-all';
+                btnTeacher.className = 'py-2 px-3 rounded-xl text-slate-600 hover:bg-white/70 font-display font-bold text-xs sm:text-sm transition-all';
+                labelName.textContent = '🧑 Nama Petualang / Siswa:';
+                inputName.placeholder = 'Contoh: Budi Kelas 5A';
+                btnEnter.innerHTML = '<span>▶</span> MASUK DUNIA OBBY';
+            }
+        }
+
+        function toggleTeacherDashboard() {
+            const modal = document.getElementById('teacher-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        function exportTeacherReport() {
+            const lines = [
+                `LAPORAN HASIL BELAJAR - OBBY KUIS EDU 3D`,
+                `Kode Ruang: ${myRoomCode || '-'} | Waktu: ${new Date().toLocaleString('id-ID')}`,
+                `----------------------------------------------------------`,
+                `No | Nama Siswa | Pos | Gerbang | Benar | Salah | Skor | Status`
+            ];
+            latestClassroomStudents.forEach((s, i) => {
+                const status = s.finished ? 'SELESAI (FINISH)' : `Pos ${s.stage || 1}/4`;
+                lines.push(`${i + 1}. ${s.name} | Pos ${s.stage || 1}/4 | ${s.gatesCleared || 0}/4 | ${s.correctCount || 0} | ${s.wrongCount || 0} | ${s.score || 0} | ${status}`);
+            });
+
+            const temp = document.createElement('textarea');
+            temp.value = lines.join('\n');
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('📊 Rekap Nilai Siswa Disalin ke Clipboard!');
+        }
+
+        const inputState = {
+            forward: 0,
+            right: 0,
+            jumpPressed: false
+        };
+
+        const keysHeld = {};
+        window.addEventListener('keydown', (e) => {
+            keysHeld[e.code] = true;
+            if (e.code === 'Space') {
+                inputState.jumpPressed = true;
+            }
+            if (e.code === 'KeyE' && nearbyGateIndex !== -1) {
+                openQuizModal(nearbyGateIndex);
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            keysHeld[e.code] = false;
+            if (e.code === 'Space') {
+                inputState.jumpPressed = false;
+            }
+        });
+
+        // Setup Virtual Joystick & Jump Button
+        function setupTouchControls() {
+            const zone = document.getElementById('joystick-zone');
+            const knob = document.getElementById('joystick-knob');
+            const jumpBtn = document.getElementById('btn-jump');
+            let joyTouchId = null;
+
+            const updateJoystick = (clientX, clientY) => {
+                const rect = zone.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const maxDist = rect.width * 0.38;
+
+                let dx = clientX - centerX;
+                let dy = clientY - centerY;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxDist) {
+                    dx = (dx / dist) * maxDist;
+                    dy = (dy / dist) * maxDist;
+                }
+
+                knob.style.transform = `translate(${dx}px, ${dy}px)`;
+                inputState.right = dx / maxDist;
+                inputState.forward = -dy / maxDist;
+            };
+
+            const resetJoystick = () => {
+                joyTouchId = null;
+                knob.style.transform = 'translate(0px, 0px)';
+                inputState.right = 0;
+                inputState.forward = 0;
+            };
+
+            zone.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const t = e.changedTouches[0];
+                joyTouchId = t.identifier;
+                updateJoystick(t.clientX, t.clientY);
+            }, { passive: false });
+
+            zone.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === joyTouchId) {
+                        updateJoystick(e.changedTouches[i].clientX, e.changedTouches[i].clientY);
+                    }
+                }
+            }, { passive: false });
+
+            zone.addEventListener('touchend', (e) => {
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === joyTouchId) resetJoystick();
+                }
+            });
+            zone.addEventListener('touchcancel', resetJoystick);
+
+            // Tombol Lompat Sentuh
+            jumpBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                inputState.jumpPressed = true;
+            }, { passive: false });
+            jumpBtn.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                inputState.jumpPressed = false;
+            }, { passive: false });
+            jumpBtn.addEventListener('mousedown', () => { inputState.jumpPressed = true; });
+            jumpBtn.addEventListener('mouseup', () => { inputState.jumpPressed = false; });
+        }
+
+        /**
+         * ============================================================================
+         * 4. DUNIA 3D REALISTIK (PBR TEXTURES, AIR LAUT BERGELOMBANG, PULAU TEBING)
+         * ============================================================================
+         */
+        let scene, camera, renderer;
+        let avatar = null;
+        let oceanMesh = null;
+        let oceanGeo = null;
+        let platforms = [];      // { mesh, minX, maxX, minZ, maxZ, topY, isMoving, moveAxis, moveRange, basePos, speed, phase }
+        let checkpoints = [];    // { mesh, x, y, z, stageNum, activated }
+        let quizGates = [];      // { group, doorMesh, x, y, z, width, height, qIndex, unlocked }
+        let coins = [];          // { mesh, collected }
+        let finishPad = null;
+
+        // Fisika Karakter Petualang
+        const playerPhysics = {
+            pos: new THREE.Vector3(0, 2, 0),
+            vel: new THREE.Vector3(0, 0, 0),
+            spawnPos: new THREE.Vector3(0, 2, 0),
+            onGround: false,
+            rotY: Math.PI,
+            walkCycle: 0
+        };
+
+        // Kamera Third-Person 360 Derajat
+        const camOrbit = {
+            yaw: 0,
+            pitch: 0.36,
+            dist: 11.2,
+            isDragging: false,
+            lastX: 0,
+            lastY: 0,
+            touchId: null
+        };
+
+        // Generator Tekstur PBR Realistik (Albedo + Bump/Roughness Map)
+        function createPBRSurfaceMaterial(hexColor, style = 'stone', repeatX = 1, repeatY = 1) {
+            const size = 256;
+            const albedoCanvas = document.createElement('canvas');
+            albedoCanvas.width = size;
+            albedoCanvas.height = size;
+            const actx = albedoCanvas.getContext('2d');
+
+            const bumpCanvas = document.createElement('canvas');
+            bumpCanvas.width = size;
+            bumpCanvas.height = size;
+            const bctx = bumpCanvas.getContext('2d');
+
+            actx.fillStyle = hexColor;
+            actx.fillRect(0, 0, size, size);
+
+            bctx.fillStyle = '#808080';
+            bctx.fillRect(0, 0, size, size);
+
+            if (style === 'grass') {
+                // Serat rumput & tanah alami
+                for (let i = 0; i < 4500; i++) {
+                    const x = Math.random() * size;
+                    const y = Math.random() * size;
+                    const h = 4 + Math.random() * 8;
+                    actx.strokeStyle = Math.random() > 0.45 ? 'rgba(20, 83, 45, 0.35)' : 'rgba(134, 239, 172, 0.25)';
+                    actx.lineWidth = 1.2;
+                    actx.beginPath();
+                    actx.moveTo(x, y);
+                    actx.lineTo(x + (Math.random() - 0.5) * 3, y - h);
+                    actx.stroke();
+
+                    bctx.fillStyle = Math.random() > 0.5 ? '#a5a5a5' : '#555555';
+                    bctx.fillRect(x, y, 2, 3);
+                }
+            } else if (style === 'wood') {
+                // Serat kayu papan
+                for (let y = 0; y < size; y += 3) {
+                    const shade = Math.sin(y * 0.18) * 18 + (Math.random() - 0.5) * 14;
+                    actx.fillStyle = shade > 0 ? `rgba(255,235,205,${shade / 160})` : `rgba(45,20,5,${-shade / 130})`;
+                    actx.fillRect(0, y, size, 3);
+                    bctx.fillStyle = `rgb(${128 + shade}, ${128 + shade}, ${128 + shade})`;
+                    bctx.fillRect(0, y, size, 3);
+                }
+                // Sambungan papan & paku
+                [0, 64, 128, 192].forEach(py => {
+                    actx.fillStyle = 'rgba(25,12,4,0.45)';
+                    actx.fillRect(0, py, size, 2);
+                    bctx.fillStyle = '#202020';
+                    bctx.fillRect(0, py, size, 2);
+                });
+            } else if (style === 'marble') {
+                // Urat marmer halus & kilau
+                for (let i = 0; i < 24; i++) {
+                    actx.strokeStyle = 'rgba(255,255,255,0.22)';
+                    actx.lineWidth = 1 + Math.random() * 2.5;
+                    actx.beginPath();
+                    let px = Math.random() * size;
+                    let py = 0;
+                    actx.moveTo(px, py);
+                    while (py < size) {
+                        py += 20;
+                        px += (Math.random() - 0.5) * 26;
+                        actx.lineTo(px, py);
+                    }
+                    actx.stroke();
+                }
+            } else {
+                // Batu alam / beton bertekstur mineral
+                for (let i = 0; i < 3200; i++) {
+                    const x = Math.random() * size;
+                    const y = Math.random() * size;
+                    const r = 1 + Math.random() * 3.5;
+                    const light = Math.random() > 0.5;
+                    actx.fillStyle = light ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.16)';
+                    actx.beginPath();
+                    actx.arc(x, y, r, 0, Math.PI * 2);
+                    actx.fill();
+
+                    bctx.fillStyle = light ? '#b8b8b8' : '#4a4a4a';
+                    bctx.beginPath();
+                    bctx.arc(x, y, r, 0, Math.PI * 2);
+                    bctx.fill();
+                }
+                // Garis bevel tepi batu
+                actx.strokeStyle = 'rgba(255,255,255,0.2)';
+                actx.lineWidth = 5;
+                actx.strokeRect(2, 2, size - 4, size - 4);
+            }
+
+            const map = new THREE.CanvasTexture(albedoCanvas);
+            map.wrapS = map.wrapT = THREE.RepeatWrapping;
+            map.repeat.set(repeatX, repeatY);
+            map.encoding = THREE.sRGBEncoding;
+
+            const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+            bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+            bumpMap.repeat.set(repeatX, repeatY);
+
+            return new THREE.MeshStandardMaterial({
+                map,
+                bumpMap,
+                bumpScale: style === 'marble' ? 0.015 : 0.06,
+                roughness: style === 'marble' ? 0.28 : (style === 'wood' ? 0.72 : 0.82),
+                metalness: style === 'marble' ? 0.12 : 0.04
+            });
+        }
+
+        function init3DWorld() {
+            const container = document.getElementById('game-canvas');
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xc7e0f4, 0.0062);
+
+            camera = new THREE.PerspectiveCamera(54, container.clientWidth / container.clientHeight, 0.1, 450);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.08;
+            container.appendChild(renderer.domElement);
+
+            // Kubah Langit Gradien Realistik & Matahari
+            const skyCanvas = document.createElement('canvas');
+            skyCanvas.width = 32;
+            skyCanvas.height = 256;
+            const sctx = skyCanvas.getContext('2d');
+            const skyGrad = sctx.createLinearGradient(0, 0, 0, 256);
+            skyGrad.addColorStop(0.0, '#1e40af');
+            skyGrad.addColorStop(0.42, '#3b82f6');
+            skyGrad.addColorStop(0.75, '#93c5fd');
+            skyGrad.addColorStop(1.0, '#fef3c7');
+            sctx.fillStyle = skyGrad;
+            sctx.fillRect(0, 0, 32, 256);
+            const skyTex = new THREE.CanvasTexture(skyCanvas);
+            skyTex.encoding = THREE.sRGBEncoding;
+            const skyDome = new THREE.Mesh(
+                new THREE.SphereGeometry(260, 32, 24),
+                new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+            );
+            scene.add(skyDome);
+
+            // Piringan Matahari Bercahaya
+            const sunSphere = new THREE.Mesh(
+                new THREE.SphereGeometry(9, 24, 24),
+                new THREE.MeshBasicMaterial({ color: 0xfffbeb, fog: false })
+            );
+            sunSphere.position.set(75, 110, -160);
+            scene.add(sunSphere);
+
+            // Pencahayaan PBR Tiga Titik (Hemisphere + Matahari + Rim Light)
+            const hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e3a8a, 0.72);
+            scene.add(hemi);
+
+            const sun = new THREE.DirectionalLight(0xfff7ed, 1.45);
+            sun.position.set(35, 65, 25);
+            sun.castShadow = true;
+            sun.shadow.mapSize.width = 2048;
+            sun.shadow.mapSize.height = 2048;
+            sun.shadow.camera.near = 5;
+            sun.shadow.camera.far = 180;
+            sun.shadow.bias = -0.0005;
+            const d = 65;
+            sun.shadow.camera.left = -d;
+            sun.shadow.camera.right = d;
+            sun.shadow.camera.top = d;
+            sun.shadow.camera.bottom = -d;
+            scene.add(sun);
+
+            // Permukaan Air Laut Dinamis Bergelombang
+            oceanGeo = new THREE.PlaneGeometry(520, 520, 64, 64);
+            oceanGeo.rotateX(-Math.PI / 2);
+            const oceanMat = new THREE.MeshStandardMaterial({
+                color: 0x0284c7,
+                emissive: 0x0c4a6e,
+                emissiveIntensity: 0.25,
+                roughness: 0.18,
+                metalness: 0.65,
+                flatShading: false
+            });
+            oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+            oceanMesh.position.y = -13;
+            oceanMesh.receiveShadow = true;
+            scene.add(oceanMesh);
+
+            // Pulau-Pulau Tebing Batu & Pepohonan Rindang di Sekitar Jalur Obby
+            buildScenicCliffs();
+
+            // Awan Volumetrik Halus (Gugusan Bola Berlapis)
+            const cloudMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                roughness: 0.95,
+                transparent: true,
+                opacity: 0.92
+            });
+            for (let i = 0; i < 18; i++) {
+                const cloudGroup = new THREE.Group();
+                const puffs = 4 + Math.floor(Math.random() * 4);
+                for (let p = 0; p < puffs; p++) {
+                    const puff = new THREE.Mesh(
+                        new THREE.DodecahedronGeometry(2.5 + Math.random() * 2.5, 2),
+                        cloudMat
+                    );
+                    puff.scale.set(1.4, 0.75, 1.1);
+                    puff.position.set((p - puffs / 2) * 2.6, (Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 2.2);
+                    cloudGroup.add(puff);
+                }
+                cloudGroup.position.set((Math.random() - 0.5) * 190, 26 + Math.random() * 18, -10 - Math.random() * 160);
+                scene.add(cloudGroup);
+            }
+
+            buildRealisticAvatar();
+            buildObbyCourse();
+            setupCameraOrbit(container);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            });
+        }
+
+        // Dekorasi Tebing Batu & Pohon Rindang di Kiri-Kanan Lautan
+        function buildScenicCliffs() {
+            const rockMat = createPBRSurfaceMaterial('#475569', 'stone', 2, 2);
+            const grassTopMat = createPBRSurfaceMaterial('#15803d', 'grass', 2, 2);
+            const trunkMat = createPBRSurfaceMaterial('#5c3a21', 'wood', 1, 2);
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.85 });
+
+            const cliffCoords = [
+                [-26, -15, 14], [28, -22, 16], [-32, -48, 18],
+                [30, -58, 15], [-28, -82, 17], [32, -92, 19]
+            ];
+
+            cliffCoords.forEach(([cx, cz, height]) => {
+                const cliffGroup = new THREE.Group();
+                const rock = new THREE.Mesh(new THREE.CylinderGeometry(5.5, 8.5, height, 9), rockMat);
+                rock.position.y = -13 + height / 2;
+                rock.castShadow = true;
+                rock.receiveShadow = true;
+                cliffGroup.add(rock);
+
+                const cap = new THREE.Mesh(new THREE.CylinderGeometry(5.7, 5.6, 1.1, 9), grassTopMat);
+                cap.position.y = -13 + height + 0.4;
+                cap.receiveShadow = true;
+                cliffGroup.add(cap);
+
+                // 2 Pohon Rindang di atas tebing
+                for (let t = 0; t < 2; t++) {
+                    const tx = (t === 0 ? -1.8 : 2.0);
+                    const tz = (t === 0 ? 1.2 : -1.5);
+                    const baseY = -13 + height + 0.9;
+
+                    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 3.2, 8), trunkMat);
+                    trunk.position.set(tx, baseY + 1.6, tz);
+                    trunk.castShadow = true;
+                    cliffGroup.add(trunk);
+
+                    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(2.1, 2), leafMat);
+                    crown.position.set(tx, baseY + 3.8, tz);
+                    crown.castShadow = true;
+                    cliffGroup.add(crown);
+                }
+
+                cliffGroup.position.set(cx, 0, cz);
+                scene.add(cliffGroup);
+            });
+        }
+
+        // Karakter Avatar Petualang Realistik & Proporsional
+        const OUTFIT_PALETTES = [
+            { shirt: 0x1d4ed8, pants: 0x1e293b, skin: 0xf1c27d }, // Jaket Biru Laut & Celana Gelap
+            { shirt: 0xb91c1c, pants: 0x292524, skin: 0xe0ac69 }, // Petualang Merah Marun
+            { shirt: 0x047857, pants: 0x334155, skin: 0xffdbac }, // Penjelajah Hutan Zamrud
+            { shirt: 0xd97706, pants: 0x1e1b4b, skin: 0xc68642 }  // Ekspedisi Emas
+        ];
+        let outfitIdx = 0;
+
+        function buildRealisticAvatar() {
+            const root = new THREE.Group();
+            const pal = OUTFIT_PALETTES[outfitIdx];
+
+            const skinMat = new THREE.MeshStandardMaterial({ color: pal.skin, roughness: 0.52, metalness: 0.02 });
+            const shirtMat = new THREE.MeshStandardMaterial({ color: pal.shirt, roughness: 0.68 });
+            const pantsMat = new THREE.MeshStandardMaterial({ color: pal.pants, roughness: 0.78 });
+            const bootMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.65 });
+            const packMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75 });
+
+            // Badan Utama & Jaket Petualang
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.38, 1.18, 16), shirtMat);
+            torso.scale.set(1.15, 1, 0.75);
+            torso.position.y = 1.56;
+            torso.castShadow = true;
+            root.add(torso);
+
+            // Ransel Petualang di Punggung
+            const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.36), packMat);
+            backpack.position.set(0, 1.62, 0.38);
+            backpack.castShadow = true;
+            root.add(backpack);
+
+            // Kepala Proporsional
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 24), skinMat);
+            head.scale.set(0.95, 1.05, 0.98);
+            head.position.y = 2.58;
+            head.castShadow = true;
+            root.add(head);
+
+            // Mata & Alis Ekspresif
+            const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+            [-0.14, 0.14].forEach(ex => {
+                const eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 12), eyeWhiteMat);
+                eyeW.position.set(ex, 2.62, -0.36);
+                root.add(eyeW);
+
+                const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.038, 10, 10), pupilMat);
+                pupil.position.set(ex, 2.62, -0.41);
+                root.add(pupil);
+            });
+
+            // Topi Safari Petualang Realistik
+            const hatMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.75 });
+            const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.06, 24), hatMat);
+            hatBrim.position.y = 2.86;
+            hatBrim.castShadow = true;
+            root.add(hatBrim);
+
+            const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.43, 0.34, 24), hatMat);
+            hatCrown.position.y = 3.04;
+            hatCrown.castShadow = true;
+            root.add(hatCrown);
+
+            // Lengan & Kaki dengan Sendi Halus serta Sepatu Bot
+            const createLimb = (radius, length, mat, px, py, withBoot = false) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(px, py, 0);
+                const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.88, length, 14), mat);
+                mesh.position.y = -length / 2;
+                mesh.castShadow = true;
+                pivot.add(mesh);
+
+                if (withBoot) {
+                    const boot = new THREE.Mesh(new THREE.BoxGeometry(radius * 2.2, 0.26, radius * 2.9), bootMat);
+                    boot.position.set(0, -length + 0.08, -0.06);
+                    boot.castShadow = true;
+                    pivot.add(boot);
+                } else {
+                    const hand = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.95, 12, 12), skinMat);
+                    hand.position.y = -length;
+                    pivot.add(hand);
+                }
+                root.add(pivot);
+                return pivot;
+            };
+
+            const leftArm = createLimb(0.16, 1.05, shirtMat, -0.62, 2.08, false);
+            const rightArm = createLimb(0.16, 1.05, shirtMat, 0.62, 2.08, false);
+            const leftLeg = createLimb(0.19, 1.08, pantsMat, -0.24, 1.02, true);
+            const rightLeg = createLimb(0.19, 1.08, pantsMat, 0.24, 1.02, true);
+
+            scene.add(root);
+            avatar = { root, torso, head, leftArm, rightArm, leftLeg, rightLeg, shirtMat, pantsMat, skinMat };
+        }
+
+        function cycleAvatarOutfit() {
+            outfitIdx = (outfitIdx + 1) % OUTFIT_PALETTES.length;
+            const pal = OUTFIT_PALETTES[outfitIdx];
+            avatar.shirtMat.color.setHex(pal.shirt);
+            avatar.pantsMat.color.setHex(pal.pants);
+            avatar.skinMat.color.setHex(pal.skin);
+            showToast('👕 Kostum Petualang Diganti!');
+            if (window.MPBridge) {
+                window.MPBridge.syncMyState(myPlayerName, playerPhysics.pos.x, playerPhysics.pos.y, playerPhysics.pos.z, playerPhysics.rotY, outfitIdx, eduScore, currentStage, playerPhysics.onGround, true);
+            }
+        }
+
+        // ============================================================================
+        // RENDER AVATAR & LABEL NAMA PEMAIN MULTIPLAYER LAINNYA
+        // ============================================================================
+        const remoteAvatars = {}; // uid -> { root, leftArm, rightArm, leftLeg, rightLeg, shirtMat, pantsMat, skinMat, targetPos, targetRotY, onGround, walkCycle }
+
+        function createNameTagSprite(text) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 320;
+            canvas.height = 72;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+            ctx.beginPath();
+            ctx.roundRect(16, 12, 288, 48, 24);
+            ctx.fill();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, 160, 37);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.encoding = THREE.sRGBEncoding;
+            const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+            const sprite = new THREE.Sprite(mat);
+            sprite.scale.set(2.8, 0.65, 1);
+            sprite.position.set(0, 3.65, 0);
+            return sprite;
+        }
+
+        function spawnRemoteAvatar(uid, data) {
+            const root = new THREE.Group();
+            const pal = OUTFIT_PALETTES[(data.outfit || 0) % OUTFIT_PALETTES.length];
+
+            const skinMat = new THREE.MeshStandardMaterial({ color: pal.skin, roughness: 0.52 });
+            const shirtMat = new THREE.MeshStandardMaterial({ color: pal.shirt, roughness: 0.68 });
+            const pantsMat = new THREE.MeshStandardMaterial({ color: pal.pants, roughness: 0.78 });
+            const bootMat = new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.65 });
+            const packMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.75 });
+
+            const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.38, 1.18, 16), shirtMat);
+            torso.scale.set(1.15, 1, 0.75);
+            torso.position.y = 1.56;
+            torso.castShadow = true;
+            root.add(torso);
+
+            const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.82, 0.36), packMat);
+            backpack.position.set(0, 1.62, 0.38);
+            root.add(backpack);
+
+            const head = new THREE.Mesh(new THREE.SphereGeometry(0.41, 20, 20), skinMat);
+            head.position.y = 2.58;
+            head.castShadow = true;
+            root.add(head);
+
+            const hatMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.75 });
+            const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.06, 20), hatMat);
+            hatBrim.position.y = 2.86;
+            root.add(hatBrim);
+            const hatCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.43, 0.34, 20), hatMat);
+            hatCrown.position.y = 3.04;
+            root.add(hatCrown);
+
+            const makeLimb = (radius, length, mat, px, py, withBoot) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(px, py, 0);
+                const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.88, length, 12), mat);
+                mesh.position.y = -length / 2;
+                pivot.add(mesh);
+                if (withBoot) {
+                    const boot = new THREE.Mesh(new THREE.BoxGeometry(radius * 2.2, 0.26, radius * 2.9), bootMat);
+                    boot.position.set(0, -length + 0.08, -0.06);
+                    pivot.add(boot);
+                }
+                root.add(pivot);
+                return pivot;
+            };
+
+            const leftArm = makeLimb(0.16, 1.05, shirtMat, -0.62, 2.08, false);
+            const rightArm = makeLimb(0.16, 1.05, shirtMat, 0.62, 2.08, false);
+            const leftLeg = makeLimb(0.19, 1.08, pantsMat, -0.24, 1.02, true);
+            const rightLeg = makeLimb(0.19, 1.08, pantsMat, 0.24, 1.02, true);
+
+            const nameTag = createNameTagSprite(data.name || 'Siswa');
+            root.add(nameTag);
+
+            root.position.set(data.x || 0, data.y || 2, data.z || 0);
+            scene.add(root);
+
+            remoteAvatars[uid] = {
+                root, leftArm, rightArm, leftLeg, rightLeg,
+                shirtMat, pantsMat, skinMat,
+                targetPos: new THREE.Vector3(data.x || 0, data.y || 2, data.z || 0),
+                targetRotY: data.rotY || Math.PI,
+                onGround: data.onGround !== false,
+                walkCycle: 0
+            };
+        }
+
+        window.onRemotePlayersUpdated = function(allPlayers, myUid) {
+            const now = Date.now();
+            const activeEntries = [];
+
+            Object.entries(allPlayers).forEach(([uid, pData]) => {
+                // Abaikan data pemain yang sudah tidak aktif > 35 detik
+                if (pData.updatedAt && now - pData.updatedAt > 35000 && uid !== myUid) {
+                    if (remoteAvatars[uid]) {
+                        scene.remove(remoteAvatars[uid].root);
+                        delete remoteAvatars[uid];
+                    }
+                    return;
+                }
+
+                activeEntries.push({ uid, ...pData });
+
+                if (uid === myUid) return; // Diri sendiri dirender oleh avatar utama
+
+                // Jika pengguna tersebut adalah guru pemantau, jangan tampilkan avatarnya menghalangi lintasan siswa
+                if (pData.role === 'teacher') {
+                    if (remoteAvatars[uid]) {
+                        scene.remove(remoteAvatars[uid].root);
+                        delete remoteAvatars[uid];
+                    }
+                    return;
+                }
+
+                if (!remoteAvatars[uid]) {
+                    spawnRemoteAvatar(uid, pData);
+                } else {
+                    const ra = remoteAvatars[uid];
+                    ra.targetPos.set(pData.x || 0, pData.y || 2, pData.z || 0);
+                    ra.targetRotY = pData.rotY || Math.PI;
+                    ra.onGround = pData.onGround !== false;
+                    const pal = OUTFIT_PALETTES[(pData.outfit || 0) % OUTFIT_PALETTES.length];
+                    ra.shirtMat.color.setHex(pal.shirt);
+                    ra.pantsMat.color.setHex(pal.pants);
+                    ra.skinMat.color.setHex(pal.skin);
+                }
+            });
+
+            // Hapus avatar pemain yang sudah keluar ruang
+            Object.keys(remoteAvatars).forEach(uid => {
+                if (!allPlayers[uid]) {
+                    scene.remove(remoteAvatars[uid].root);
+                    delete remoteAvatars[uid];
+                }
+            });
+
+            // Filter khusus peserta siswa untuk papan skor & pemantauan guru
+            const studentEntries = activeEntries.filter(p => p.role !== 'teacher');
+            studentEntries.sort((a, b) => (b.score || 0) - (a.score || 0));
+            latestClassroomStudents = studentEntries;
+
+            document.getElementById('player-count').textContent = studentEntries.length;
+            const listEl = document.getElementById('leaderboard-list');
+            listEl.innerHTML = studentEntries.map((p, idx) => {
+                const isMe = p.uid === myUid;
+                const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '🏃'));
+                return `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl ${isMe ? 'bg-amber-500/25 border border-amber-400/50' : 'bg-white/10'}">
+                        <div class="truncate pr-2 font-bold">
+                            <span>${medal}</span>
+                            <span class="${isMe ? 'text-amber-300' : 'text-white'}">${p.name || 'Siswa'}</span>
+                        </div>
+                        <span class="font-display font-bold text-emerald-400 shrink-0">${p.score || 0}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Perbarui Tabel Dasbor Pemantauan Guru Real-Time
+            const finishedCount = studentEntries.filter(s => s.finished).length;
+            const totalScore = studentEntries.reduce((acc, s) => acc + (s.score || 0), 0);
+            const totalCorrect = studentEntries.reduce((acc, s) => acc + (s.correctCount || 0), 0);
+            const avgScore = studentEntries.length ? Math.round(totalScore / studentEntries.length) : 0;
+
+            document.getElementById('td-stat-online').textContent = studentEntries.length;
+            document.getElementById('td-stat-finished').textContent = finishedCount;
+            document.getElementById('td-stat-avg').textContent = avgScore;
+            document.getElementById('td-stat-correct').textContent = totalCorrect;
+
+            const tbody = document.getElementById('td-student-rows');
+            if (studentEntries.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada siswa masuk ke ruang <b>${myRoomCode}</b>. Bagikan kode ruang ini kepada siswa!</td></tr>`;
+            } else {
+                tbody.innerHTML = studentEntries.map((s, idx) => {
+                    const statusBadge = s.finished
+                        ? `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs">🏆 Selesai</span>`
+                        : `<span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">🏃 Aktif Bermain</span>`;
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-2.5 px-3 font-bold">${idx + 1}. ${s.name || 'Siswa'}</td>
+                            <td class="py-2.5 px-3 text-center">Pos ${s.stage || 1} / 4</td>
+                            <td class="py-2.5 px-3 text-center">🔓 ${s.gatesCleared || 0} / 4</td>
+                            <td class="py-2.5 px-3 text-center">
+                                <span class="text-emerald-600 font-bold">${s.correctCount || 0}✓</span> / 
+                                <span class="text-rose-500 font-bold">${s.wrongCount || 0}✗</span>
+                            </td>
+                            <td class="py-2.5 px-3 text-center font-display font-bold text-amber-600">${s.score || 0}</td>
+                            <td class="py-2.5 px-3 text-right">${statusBadge}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        };
+
+        // Helper Membuat Platform Obby dengan Material PBR Realistik & Pinggiran Tebing
+        function addPlatform(x, y, z, w, h, d, colorHex, opts = {}) {
+            const style = opts.style || 'stone';
+            const topMat = createPBRSurfaceMaterial(colorHex, style, Math.max(1, Math.round(w / 3)), Math.max(1, Math.round(d / 3)));
+            const sideMat = createPBRSurfaceMaterial('#475569', 'stone', Math.max(1, Math.round(w / 3)), 1);
+
+            const materials = [sideMat, sideMat, topMat, sideMat, sideMat, sideMat];
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), materials);
+            mesh.position.set(x, y, z);
+            mesh.receiveShadow = true;
+            mesh.castShadow = true;
+            scene.add(mesh);
+
+            const pObj = {
+                mesh,
+                w, h, d,
+                minX: x - w / 2,
+                maxX: x + w / 2,
+                minZ: z - d / 2,
+                maxZ: z + d / 2,
+                topY: y + h / 2,
+                isMoving: !!opts.isMoving,
+                moveAxis: opts.moveAxis || 'x',
+                moveRange: opts.moveRange || 3,
+                speed: opts.speed || 1.8,
+                phase: opts.phase || 0,
+                basePos: new THREE.Vector3(x, y, z),
+                deltaMove: new THREE.Vector3(0, 0, 0)
+            };
+            platforms.push(pObj);
+            return pObj;
+        }
+
+        // Helper Membuat Bendera Checkpoint Realistik
+        function addCheckpoint(x, y, z, stageNum) {
+            const group = new THREE.Group();
+            const pad = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.1, 1.25, 0.22, 24),
+                new THREE.MeshStandardMaterial({ color: stageNum === 1 ? 0x10b981 : 0xd97706, roughness: 0.35, metalness: 0.4 })
+            );
+            pad.receiveShadow = true;
+            group.add(pad);
+
+            const pole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.07, 0.08, 2.9, 12),
+                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.85, roughness: 0.2 })
+            );
+            pole.position.y = 1.45;
+            pole.castShadow = true;
+            group.add(pole);
+
+            const flagMat = new THREE.MeshStandardMaterial({
+                color: stageNum === 1 ? 0x10b981 : 0xef4444,
+                roughness: 0.65
+            });
+            const flag = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 0.06), flagMat);
+            flag.position.set(0.58, 2.42, 0);
+            flag.castShadow = true;
+            group.add(flag);
+
+            group.position.set(x, y, z);
+            scene.add(group);
+            checkpoints.push({ group, flagMat, x, y: y + 0.5, z, stageNum, activated: stageNum === 1 });
+        }
+
+        // Helper Membuat Gerbang Kuis 3D (Pilar Batu Kuno & Medan Energi Kaca)
+        function addQuizGate(x, y, z, width, qIndex) {
+            const group = new THREE.Group();
+            const pillarMat = createPBRSurfaceMaterial('#334155', 'stone', 1, 3);
+            const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.8, roughness: 0.25 });
+
+            // 2 Pilar Batu & Ornamen Emas
+            [-width / 2 - 0.35, width / 2 + 0.35].forEach(px => {
+                const p = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.5, 0.8), pillarMat);
+                p.position.set(px, 2.25, 0);
+                p.castShadow = true;
+                p.receiveShadow = true;
+                group.add(p);
+
+                const cap = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.35, 0.95), goldTrimMat);
+                cap.position.set(px, 4.55, 0);
+                group.add(cap);
+            });
+
+            // Palang Atas Gerbang
+            const topBar = new THREE.Mesh(new THREE.BoxGeometry(width + 1.5, 0.72, 0.9), pillarMat);
+            topBar.position.set(0, 4.55, 0);
+            topBar.castShadow = true;
+            group.add(topBar);
+
+            // Pintu Kaca Penghalang Kristal Bercahaya
+            const doorMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                emissive: 0x0284c7,
+                emissiveIntensity: 0.55,
+                transparent: true,
+                opacity: 0.68,
+                roughness: 0.1,
+                metalness: 0.2
+            });
+            const doorMesh = new THREE.Mesh(new THREE.BoxGeometry(width, 3.9, 0.28), doorMat);
+            doorMesh.position.set(0, 1.95, 0);
+            group.add(doorMesh);
+
+            group.position.set(x, y, z);
+            scene.add(group);
+
+            quizGates.push({
+                group,
+                doorMesh,
+                x, y, z,
+                width,
+                qIndex,
+                unlocked: false
+            });
+        }
+
+        // Helper Membuat Koin Emas Berkilau Metalik
+        function addCoin(x, y, z) {
+            const coinMat = new THREE.MeshStandardMaterial({
+                color: 0xfbbf24,
+                emissive: 0xb45309,
+                emissiveIntensity: 0.22,
+                metalness: 0.88,
+                roughness: 0.18
+            });
+            const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.15, 24), coinMat);
+            mesh.rotation.x = Math.PI / 2;
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            scene.add(mesh);
+            coins.push({ mesh, collected: false });
+        }
+
+        // Membangun Jalur Petualangan Obby Realistik
+        function buildObbyCourse() {
+            // STAGE 1: Pulau Rumput Hijau & Batu Langkah Kuno
+            addPlatform(0, 0, 0, 10, 1.4, 10, '#228b22', { style: 'grass' });
+            addCheckpoint(0, 0.7, -2.5, 1);
+            addCoin(0, 1.7, -6);
+
+            addPlatform(0, 0.4, -9, 4.5, 1.1, 4.5, '#64748b', { style: 'stone' });
+            addCoin(0, 1.8, -9);
+            addPlatform(0, 0.9, -15.5, 4.5, 1.1, 4.5, '#92400e', { style: 'wood' });
+            addCoin(0, 2.3, -15.5);
+
+            // STAGE 2: Teras Marmer Gerbang Kuis #1 & Checkpoint 2
+            addPlatform(0, 1.2, -23.5, 9, 1.3, 8, '#e2e8f0', { style: 'marble' });
+            addQuizGate(0, 1.85, -23.5, 7.6, 0);
+            addCheckpoint(-3, 1.85, -26, 2);
+
+            // STAGE 3: Jembatan Kayu Melayang Bergerak
+            addPlatform(0, 1.5, -31.5, 4.2, 0.95, 4.2, '#b45309', { style: 'wood', isMoving: true, moveAxis: 'x', moveRange: 3.5, speed: 1.8 });
+            addCoin(0, 2.8, -31.5);
+            addPlatform(0, 1.8, -38.5, 4.2, 0.95, 4.2, '#78350f', { style: 'wood', isMoving: true, moveAxis: 'x', moveRange: 3.5, speed: 2.1, phase: Math.PI });
+            addCoin(0, 3.1, -38.5);
+
+            // STAGE 4: Teras Marmer Gerbang Kuis #2 & Checkpoint 3
+            addPlatform(0, 2.0, -46.5, 9, 1.3, 8, '#f1f5f9', { style: 'marble' });
+            addQuizGate(0, 2.65, -46.5, 7.6, 1);
+            addCheckpoint(3, 2.65, -49, 3);
+
+            // STAGE 5: Batu Tebing Zig-Zag & Gerbang Kuis #3
+            addPlatform(-3.2, 2.8, -54.5, 4, 1.1, 4, '#57534e', { style: 'stone' });
+            addCoin(-3.2, 4.1, -54.5);
+            addPlatform(3.2, 3.6, -60.5, 4, 1.1, 4, '#2e7d32', { style: 'grass' });
+            addCoin(3.2, 4.9, -60.5);
+            addPlatform(-2.5, 4.4, -66.5, 4, 1.1, 4, '#78716c', { style: 'stone' });
+            addCoin(-2.5, 5.7, -66.5);
+
+            // Teras Gerbang Kuis #3 & Checkpoint 4
+            addPlatform(0, 4.8, -74.5, 9.5, 1.3, 8.5, '#e2e8f0', { style: 'marble' });
+            addQuizGate(0, 5.45, -74.5, 8.0, 2);
+            addCheckpoint(-3.2, 5.45, -77, 4);
+
+            // STAGE 6: Jembatan Rintangan Terakhir & Gerbang Kuis #4
+            addPlatform(0, 5.4, -83, 3.4, 1.0, 5.5, '#92400e', { style: 'wood' });
+            addCoin(0, 6.8, -83);
+            addPlatform(0, 6.0, -91, 3.4, 1.0, 5.5, '#b45309', { style: 'wood', isMoving: true, moveAxis: 'x', moveRange: 3.0, speed: 2.2 });
+            addCoin(0, 7.4, -91);
+
+            // Pulau Puncak Kuil Emas & Gerbang Final
+            addPlatform(0, 6.4, -101, 12, 1.5, 12, '#fef3c7', { style: 'marble' });
+            addQuizGate(0, 7.15, -97.5, 9.5, 3);
+
+            // Pad Finish Bercahaya di Tengah Kuil Puncak
+            const finishGeo = new THREE.CylinderGeometry(2.4, 2.6, 0.35, 32);
+            const finishMat = new THREE.MeshStandardMaterial({
+                color: 0x10b981,
+                emissive: 0x059669,
+                emissiveIntensity: 0.65,
+                metalness: 0.4,
+                roughness: 0.25
+            });
+            finishPad = new THREE.Mesh(finishGeo, finishMat);
+            finishPad.position.set(0, 7.3, -103.5);
+            scene.add(finishPad);
+
+            // Piala Emas Megah di Atas Pad Finish
+            const trophyCup = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.95, 0.45, 1.55, 24),
+                new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.92, roughness: 0.14 })
+            );
+            trophyCup.position.set(0, 8.65, -103.5);
+            trophyCup.castShadow = true;
+            scene.add(trophyCup);
+        }
+
+        // Kontrol Putar Kamera 360 Derajat (Mouse & Touch di Sisi Kanan Layar)
+        function setupCameraOrbit(domElement) {
+            domElement.addEventListener('mousedown', (e) => {
+                camOrbit.isDragging = true;
+                camOrbit.lastX = e.clientX;
+                camOrbit.lastY = e.clientY;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!camOrbit.isDragging) return;
+                const dx = e.clientX - camOrbit.lastX;
+                const dy = e.clientY - camOrbit.lastY;
+                camOrbit.lastX = e.clientX;
+                camOrbit.lastY = e.clientY;
+                camOrbit.yaw -= dx * 0.007;
+                camOrbit.pitch = Math.max(0.12, Math.min(1.15, camOrbit.pitch + dy * 0.006));
+            });
+            window.addEventListener('mouseup', () => { camOrbit.isDragging = false; });
+
+            domElement.addEventListener('touchstart', (e) => {
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    const t = e.changedTouches[i];
+                    if (camOrbit.touchId === null) {
+                        camOrbit.touchId = t.identifier;
+                        camOrbit.lastX = t.clientX;
+                        camOrbit.lastY = t.clientY;
+                    }
+                }
+            }, { passive: true });
+
+            domElement.addEventListener('touchmove', (e) => {
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    const t = e.changedTouches[i];
+                    if (t.identifier === camOrbit.touchId) {
+                        const dx = t.clientX - camOrbit.lastX;
+                        const dy = t.clientY - camOrbit.lastY;
+                        camOrbit.lastX = t.clientX;
+                        camOrbit.lastY = t.clientY;
+                        camOrbit.yaw -= dx * 0.008;
+                        camOrbit.pitch = Math.max(0.12, Math.min(1.15, camOrbit.pitch + dy * 0.007));
+                    }
+                }
+            }, { passive: true });
+
+            const endTouch = (e) => {
+                for (let i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === camOrbit.touchId) camOrbit.touchId = null;
+                }
+            };
+            domElement.addEventListener('touchend', endTouch);
+            domElement.addEventListener('touchcancel', endTouch);
+        }
+
+        /**
+         * ============================================================================
+         * 5. LOGIKA KUIS GERBANG & CHECKPOINT
+         * ============================================================================
+         */
+        function openNearbyQuizGate() {
+            if (nearbyGateIndex !== -1) openQuizModal(nearbyGateIndex);
+        }
+
+        function openQuizModal(gateIdx) {
+            if (activeGateIndex !== -1) return;
+            const gate = quizGates[gateIdx];
+            if (!gate || gate.unlocked) return;
+
+            activeGateIndex = gateIdx;
+            // Reset input gerak saat modal soal terbuka
+            inputState.forward = 0;
+            inputState.right = 0;
+
+            const qData = activeQuestionsList[gate.qIndex % activeQuestionsList.length];
+            document.getElementById('quiz-gate-label').textContent = `Gerbang Rintangan #${gateIdx + 1}`;
+            document.getElementById('quiz-subject-tag').textContent = `📚 ${qData.subject || 'Mata Pelajaran SD'}`;
+            document.getElementById('quiz-question-text').textContent = qData.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const grid = document.getElementById('quiz-options-grid');
+            grid.innerHTML = qData.opts.map((opt, idx) => `
+                <button onclick="submitGateAnswer(${idx}, ${qData.ans})" class="btn-3d flex items-center gap-2.5 p-3.5 rounded-2xl bg-sky-50 hover:bg-sky-100 border-2 border-sky-300 text-left font-bold text-slate-800 text-sm sm:text-base shadow-[0_4px_0_#7dd3fc]">
+                    <span class="w-7 h-7 rounded-xl bg-sky-500 text-white font-display flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+
+        function closeQuizModal() {
+            document.getElementById('quiz-modal').classList.add('hidden');
+            activeGateIndex = -1;
+        }
+
+        function submitGateAnswer(chosenIdx, correctIdx) {
+            const fb = document.getElementById('quiz-feedback');
+            const card = document.getElementById('quiz-card');
+
+            if (chosenIdx === correctIdx) {
+                sfx.playUnlock();
+                const gate = quizGates[activeGateIndex];
+                gate.unlocked = true;
+                eduScore += 100;
+                window.gatesClearedCount += 1;
+                window.correctAnswersCount += 1;
+                document.getElementById('hud-score').textContent = eduScore;
+
+                if (window.MPBridge && myRoomCode) {
+                    window.MPBridge.syncMyState(myPlayerName, playerPhysics.pos.x, playerPhysics.pos.y, playerPhysics.pos.z, playerPhysics.rotY, outfitIdx, eduScore, currentStage, playerPhysics.onGround, true);
+                }
+
+                fb.textContent = '🎉 BENAR! Gerbang terbuka! (+100 Skor)';
+                fb.className = 'mt-3 text-center font-bold text-sm py-2 px-3 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-300';
+                fb.classList.remove('hidden');
+
+                setTimeout(() => {
+                    closeQuizModal();
+                    showToast('🔓 Gerbang Kuis Terbuka! Silakan Lanjut!');
+                }, 650);
+            } else {
+                sfx.playFall();
+                window.wrongAnswersCount += 1;
+                if (window.MPBridge && myRoomCode) {
+                    window.MPBridge.syncMyState(myPlayerName, playerPhysics.pos.x, playerPhysics.pos.y, playerPhysics.pos.z, playerPhysics.rotY, outfitIdx, eduScore, currentStage, playerPhysics.onGround, true);
+                }
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+
+                fb.textContent = '❌ Kurang tepat! Coba pilih jawaban lain ya!';
+                fb.className = 'mt-3 text-center font-bold text-sm py-2 px-3 rounded-xl bg-rose-100 text-rose-700 border border-rose-300';
+                fb.classList.remove('hidden');
+            }
+        }
+
+        function showToast(msg) {
+            const banner = document.getElementById('toast-banner');
+            const content = document.getElementById('toast-content');
+            content.textContent = msg;
+            banner.classList.remove('hidden');
+            clearTimeout(banner._t);
+            banner._t = setTimeout(() => banner.classList.add('hidden'), 2200);
+        }
+
+        function generateRandomRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            document.getElementById('input-room-code').value = code;
+        }
+
+        function copyRoomCode() {
+            if (!myRoomCode) return;
+            const temp = document.createElement('input');
+            temp.value = myRoomCode;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`📋 Kode Ruang "${myRoomCode}" Disalin!`);
+        }
+
+        function startObbyGame() {
+            sfx.init();
+            const rawName = document.getElementById('input-player-name').value.trim();
+            const selectedGrade = document.getElementById('select-grade').value;
+            const selectedSubj = document.getElementById('select-subject').value;
+            let rawRoom = document.getElementById('input-room-code').value.trim().toUpperCase();
+            googleSheetWebAppUrl = document.getElementById('input-gsheet-url').value.trim();
+
+            // Jika guru belum mengisi kode ruang, buatkan otomatis agar bisa langsung dipantau
+            if (window.userRole === 'teacher' && !rawRoom) {
+                generateRandomRoomCode();
+                rawRoom = document.getElementById('input-room-code').value.trim().toUpperCase();
+            }
+
+            myPlayerName = rawName || (window.userRole === 'teacher' ? 'Guru Kelas' : ('Siswa #' + Math.floor(10 + Math.random() * 89)));
+            myRoomCode = rawRoom;
+
+            buildActiveQuestions(selectedGrade, selectedSubj);
+
+            const gradeLabel = selectedGrade === 'ALL' ? 'Kelas 1–6 SD' : `Kelas ${selectedGrade} SD`;
+            document.getElementById('hud-grade-badge').textContent = `🎓 ${gradeLabel}`;
+            document.getElementById('td-room-code').textContent = myRoomCode || 'OFFLINE';
+            document.getElementById('td-grade-info').textContent = gradeLabel;
+
+            if (window.userRole === 'teacher') {
+                window.isStudentApproved = true;
+                document.getElementById('btn-teacher-dash').classList.remove('hidden');
+                document.getElementById('teacher-modal').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-teacher-dash').classList.add('hidden');
+                // Jika siswa masuk menggunakan Kode Ruang kelas, tahan di Ruang Tunggu sampai Guru klik Accept
+                window.isStudentApproved = !myRoomCode;
+            }
+
+            if (myRoomCode) {
+                document.getElementById('hud-room-badge').classList.remove('hidden');
+                document.getElementById('hud-room-code').textContent = myRoomCode;
+                document.getElementById('leaderboard-panel').classList.remove('hidden');
+                if (window.MPBridge) {
+                    window.MPBridge.joinRoom(myRoomCode, myPlayerName, outfitIdx);
+                }
+
+                if (window.userRole === 'student' && !window.isStudentApproved) {
+                    document.getElementById('wait-student-name').textContent = myPlayerName;
+                    document.getElementById('wait-room-code').textContent = myRoomCode;
+                    document.getElementById('start-modal').classList.add('hidden');
+                    document.getElementById('waiting-approval-modal').classList.remove('hidden');
+                    gameStarted = false;
+                    return;
+                }
+
+                showToast(`🌐 Ruang ${myRoomCode} • ${gradeLabel}`);
+            } else {
+                document.getElementById('hud-room-badge').classList.add('hidden');
+                document.getElementById('leaderboard-panel').classList.add('hidden');
+                showToast(`🚀 Selamat bermain, ${myPlayerName} (${gradeLabel})!`);
+            }
+
+            gameStarted = true;
+            document.getElementById('start-modal').classList.add('hidden');
+        }
+
+        function respawnAtCheckpoint() {
+            playerPhysics.pos.copy(playerPhysics.spawnPos);
+            playerPhysics.vel.set(0, 0, 0);
+            showToast('🚩 Kembali ke Checkpoint Terakhir!');
+        }
+
+        function resetFullGame() {
+            gameFinished = false;
+            window.gameFinished = false;
+            window.gatesClearedCount = 0;
+            window.correctAnswersCount = 0;
+            window.wrongAnswersCount = 0;
+            coinsCollected = 0;
+            eduScore = 0;
+            currentStage = 1;
+            document.getElementById('hud-coins').textContent = '0';
+            document.getElementById('hud-score').textContent = '0';
+            document.getElementById('stage-badge').textContent = 'Pos 1 / 4';
+            document.getElementById('win-modal').classList.add('hidden');
+            closeQuizModal();
+
+            playerPhysics.spawnPos.set(0, 2, 0);
+            playerPhysics.pos.set(0, 2, 0);
+            playerPhysics.vel.set(0, 0, 0);
+            camOrbit.yaw = 0;
+
+            // Reset semua gerbang kuis
+            quizGates.forEach(g => {
+                g.unlocked = false;
+                g.doorMesh.position.y = 1.9;
+                g.doorMesh.visible = true;
+            });
+
+            // Reset semua koin
+            coins.forEach(c => {
+                c.collected = false;
+                c.mesh.visible = true;
+            });
+
+            // Reset checkpoint bendera
+            checkpoints.forEach(cp => {
+                cp.activated = cp.stageNum === 1;
+                cp.flagMat.color.setHex(cp.stageNum === 1 ? 0x10b981 : 0xef4444);
+            });
+            // Acak ulang soal dari kelas & mata pelajaran yang dipilih
+            const selectedGrade = document.getElementById('select-grade').value;
+            const selectedSubj = document.getElementById('select-subject').value;
+            buildActiveQuestions(selectedGrade, selectedSubj);
+
+            if (window.MPBridge && myRoomCode) {
+                window.MPBridge.syncMyState(myPlayerName, 0, 2, 0, Math.PI, outfitIdx, 0, 1, true, true);
+            }
+
+            showToast('🔄 Permainan Diulang dari Awal!');
+        }
+
+        function toggleFullscreen() {
+            const elem = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+                else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. LOOP FISIKA & ANIMASI REAL-TIME
+         * ============================================================================
+         */
+        let lastFrameTime = 0;
+        function animate(time = 0) {
+            requestAnimationFrame(animate);
+            const dt = Math.min(0.05, (time - lastFrameTime) / 1000);
+            lastFrameTime = time;
+
+            // 0. Animasi Gelombang Air Laut Realistik
+            if (oceanGeo) {
+                const posAttr = oceanGeo.attributes.position;
+                const tWave = time * 0.0018;
+                for (let i = 0; i < posAttr.count; i++) {
+                    const vx = posAttr.getX(i);
+                    const vz = posAttr.getZ(i);
+                    const waveY = Math.sin(vx * 0.08 + tWave) * 0.32 + Math.cos(vz * 0.07 + tWave * 1.2) * 0.32;
+                    posAttr.setY(i, waveY);
+                }
+                posAttr.needsUpdate = true;
+                oceanGeo.computeVertexNormals();
+            }
+
+            // 1. Update Platform Bergerak
+            platforms.forEach(p => {
+                if (p.isMoving) {
+                    const prevX = p.mesh.position.x;
+                    const newX = p.basePos.x + Math.sin(time * 0.001 * p.speed + p.phase) * p.moveRange;
+                    p.deltaMove.set(newX - prevX, 0, 0);
+                    p.mesh.position.x = newX;
+                    p.minX = newX - p.w / 2;
+                    p.maxX = newX + p.w / 2;
+                }
+            });
+
+            // 2. Animasi Pintu Gerbang Kuis Terangkat & Koin Berputar
+            quizGates.forEach(g => {
+                if (g.unlocked && g.doorMesh.visible) {
+                    g.doorMesh.position.y += dt * 6.5;
+                    if (g.doorMesh.position.y > 5.8) g.doorMesh.visible = false;
+                }
+            });
+            coins.forEach(c => {
+                if (!c.collected) {
+                    c.mesh.rotation.z += dt * 2.8;
+                }
+            });
+
+            // 3. Fisika & Pergerakan Karakter Avatar (Jika Modal Kuis Tidak Aktif)
+            if (gameStarted && !gameFinished && activeGateIndex === -1) {
+                let moveFwd = inputState.forward;
+                let moveRight = inputState.right;
+
+                if (keysHeld['KeyW'] || keysHeld['ArrowUp']) moveFwd += 1;
+                if (keysHeld['KeyS'] || keysHeld['ArrowDown']) moveFwd -= 1;
+                if (keysHeld['KeyD'] || keysHeld['ArrowRight']) moveRight += 1;
+                if (keysHeld['KeyA'] || keysHeld['ArrowLeft']) moveRight -= 1;
+
+                const mag = Math.hypot(moveFwd, moveRight);
+                if (mag > 1) {
+                    moveFwd /= mag;
+                    moveRight /= mag;
+                }
+
+                // Arah gerakan relatif terhadap sudut kamera yaw
+                const forwardVec = new THREE.Vector3(-Math.sin(camOrbit.yaw), 0, -Math.cos(camOrbit.yaw));
+                const rightVec = new THREE.Vector3(Math.cos(camOrbit.yaw), 0, -Math.sin(camOrbit.yaw));
+
+                const moveDir = new THREE.Vector3()
+                    .addScaledVector(forwardVec, moveFwd)
+                    .addScaledVector(rightVec, moveRight);
+
+                const moveSpeed = 10.5;
+                playerPhysics.vel.x = moveDir.x * moveSpeed;
+                playerPhysics.vel.z = moveDir.z * moveSpeed;
+
+                // Lompat
+                if (inputState.jumpPressed && playerPhysics.onGround) {
+                    playerPhysics.vel.y = 14.5;
+                    playerPhysics.onGround = false;
+                    sfx.playJump();
+                }
+
+                // Gravitasi
+                playerPhysics.vel.y -= 34 * dt;
+
+                // Prediksi Posisi Baru
+                const nextPos = playerPhysics.pos.clone().addScaledVector(playerPhysics.vel, dt);
+
+                // Cek Tabrakan dengan Gerbang Kuis yang Masih Terkunci
+                nearbyGateIndex = -1;
+                quizGates.forEach((g, idx) => {
+                    const distToGate = Math.hypot(nextPos.x - g.x, nextPos.z - g.z);
+                    if (!g.unlocked && distToGate < 4.5) {
+                        nearbyGateIndex = idx;
+                    }
+                    // Blokir karakter menembus pintu kaca terkunci
+                    if (!g.unlocked && Math.abs(nextPos.x - g.x) < g.width / 2 + 0.5 && Math.abs(nextPos.z - g.z) < 0.85) {
+                        nextPos.z = playerPhysics.pos.z;
+                        // Otomatis buka popup soal saat menyentuh pintu!
+                        openQuizModal(idx);
+                    }
+                });
+
+                // Tampilkan / Sembunyikan tombol interaksi gerbang
+                const interactBtn = document.getElementById('btn-interact');
+                if (nearbyGateIndex !== -1) {
+                    interactBtn.classList.remove('hidden');
+                } else {
+                    interactBtn.classList.add('hidden');
+                }
+
+                // Deteksi Pijakan Platform (AABB Ground Check)
+                playerPhysics.onGround = false;
+                const footRadius = 0.45;
+                for (let i = 0; i < platforms.length; i++) {
+                    const p = platforms[i];
+                    const withinX = nextPos.x + footRadius > p.minX && nextPos.x - footRadius < p.maxX;
+                    const withinZ = nextPos.z + footRadius > p.minZ && nextPos.z - footRadius < p.maxZ;
+
+                    if (withinX && withinZ && playerPhysics.vel.y <= 0) {
+                        if (playerPhysics.pos.y >= p.topY - 0.25 && nextPos.y <= p.topY + 0.05) {
+                            nextPos.y = p.topY;
+                            playerPhysics.vel.y = 0;
+                            playerPhysics.onGround = true;
+
+                            // Ikut terbawa jika berdiri di atas platform bergerak
+                            if (p.isMoving) {
+                                nextPos.x += p.deltaMove.x;
+                            }
+                            break;
+                        }
+                    }
+                }
+
+                playerPhysics.pos.copy(nextPos);
+
+                // Cek Jatuh ke Bawah Jurang -> Respawn di Checkpoint
+                if (playerPhysics.pos.y < -10) {
+                    sfx.playFall();
+                    respawnAtCheckpoint();
+                }
+
+                // Cek Aktivasi Checkpoint Baru
+                checkpoints.forEach(cp => {
+                    if (!cp.activated && Math.hypot(playerPhysics.pos.x - cp.x, playerPhysics.pos.z - cp.z) < 1.8 && Math.abs(playerPhysics.pos.y - cp.y) < 2.2) {
+                        cp.activated = true;
+                        cp.flagMat.color.setHex(0x10b981);
+                        playerPhysics.spawnPos.set(cp.x, cp.y + 0.8, cp.z);
+                        currentStage = cp.stageNum;
+                        document.getElementById('stage-badge').textContent = `Pos ${currentStage} / 4`;
+                        sfx.playCoin();
+                        showToast(`🚩 Checkpoint Pos ${currentStage} Tercapai!`);
+                    }
+                });
+
+                // Cek Pengambilan Koin Emas
+                coins.forEach(c => {
+                    if (!c.collected && playerPhysics.pos.distanceTo(c.mesh.position) < 1.7) {
+                        c.collected = true;
+                        c.mesh.visible = false;
+                        coinsCollected += 1;
+                        eduScore += 25;
+                        document.getElementById('hud-coins').textContent = coinsCollected;
+                        document.getElementById('hud-score').textContent = eduScore;
+                        sfx.playCoin();
+                    }
+                });
+
+                // Cek Menyentuh Piala Finish di Puncak Menara
+                if (finishPad && playerPhysics.pos.distanceTo(finishPad.position) < 2.8) {
+                    gameFinished = true;
+                    window.gameFinished = true;
+                    eduScore += 200;
+                    document.getElementById('hud-score').textContent = eduScore;
+                    document.getElementById('win-coins').textContent = coinsCollected;
+                    document.getElementById('win-score').textContent = eduScore;
+                    if (window.MPBridge && myRoomCode) {
+                        window.MPBridge.syncMyState(myPlayerName, playerPhysics.pos.x, playerPhysics.pos.y, playerPhysics.pos.z, playerPhysics.rotY, outfitIdx, eduScore, currentStage, playerPhysics.onGround, true);
+                    }
+
+                    // Kirim otomatis hasil belajar ke Google Spreadsheet jika URL Apps Script terpasang
+                    if (googleSheetWebAppUrl) {
+                        const sheetStatusEl = document.getElementById('win-sheet-status');
+                        sheetStatusEl.textContent = '⏳ Mengirim nilai ke Google Spreadsheet...';
+                        sheetStatusEl.classList.remove('hidden');
+                        const gVal = document.getElementById('select-grade').value;
+                        const sVal = document.getElementById('select-subject').value;
+                        postDataToGoogleSheet({
+                            roomCode: myRoomCode || '-',
+                            name: myPlayerName,
+                            grade: gVal === 'ALL' ? 'Kelas 1-6 SD' : `Kelas ${gVal} SD`,
+                            subject: sVal,
+                            stage: currentStage,
+                            gatesCleared: window.gatesClearedCount,
+                            correctCount: window.correctAnswersCount,
+                            wrongCount: window.wrongAnswersCount,
+                            coins: coinsCollected,
+                            score: eduScore,
+                            status: 'Selesai (Finish)'
+                        }, false).then(ok => {
+                            sheetStatusEl.textContent = ok
+                                ? '✅ Nilai berhasil tercatat otomatis di Google Spreadsheet!'
+                                : '⚠️ Gagal mencatat otomatis ke Spreadsheet.';
+                        });
+                    }
+
+                    sfx.playUnlock();
+                    document.getElementById('win-modal').classList.remove('hidden');
+                }
+
+                // Update Posisi & Animasi Ayunan Lengan/Kaki Avatar Roblox
+                avatar.root.position.copy(playerPhysics.pos);
+                const horizSpeed = Math.hypot(playerPhysics.vel.x, playerPhysics.vel.z);
+                if (horizSpeed > 0.4) {
+                    const targetYaw = Math.atan2(-playerPhysics.vel.x, -playerPhysics.vel.z);
+                    // Interpolasi rotasi halus
+                    let diff = targetYaw - playerPhysics.rotY;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    playerPhysics.rotY += diff * Math.min(1, dt * 14);
+                    avatar.root.rotation.y = playerPhysics.rotY;
+
+                    playerPhysics.walkCycle += dt * 14;
+                    const swing = Math.sin(playerPhysics.walkCycle) * 0.75;
+                    avatar.leftLeg.rotation.x = swing;
+                    avatar.rightLeg.rotation.x = -swing;
+                    avatar.leftArm.rotation.x = -swing * 0.85;
+                    avatar.rightArm.rotation.x = swing * 0.85;
+                } else {
+                    avatar.leftLeg.rotation.x *= 0.8;
+                    avatar.rightLeg.rotation.x *= 0.8;
+                    avatar.leftArm.rotation.x *= 0.8;
+                    avatar.rightArm.rotation.x *= 0.8;
+                }
+
+                // Pose tangan terangkat saat melompat di udara (Khas Roblox!)
+                if (!playerPhysics.onGround) {
+                    avatar.leftArm.rotation.x = 2.6;
+                    avatar.rightArm.rotation.x = 2.6;
+                }
+
+                // Sinkronisasi posisi & skor ke server Multiplayer
+                if (window.MPBridge && myRoomCode) {
+                    window.MPBridge.syncMyState(
+                        myPlayerName,
+                        playerPhysics.pos.x,
+                        playerPhysics.pos.y,
+                        playerPhysics.pos.z,
+                        playerPhysics.rotY,
+                        outfitIdx,
+                        eduScore,
+                        currentStage,
+                        playerPhysics.onGround,
+                        false
+                    );
+                }
+            }
+
+            // 3B. Interpolasi Gerakan Avatar Pemain Multiplayer Lainnya
+            Object.values(remoteAvatars).forEach(ra => {
+                const prevX = ra.root.position.x;
+                const prevZ = ra.root.position.z;
+                ra.root.position.lerp(ra.targetPos, Math.min(1, dt * 10));
+
+                let diff = ra.targetRotY - ra.root.rotation.y;
+                while (diff < -Math.PI) diff += Math.PI * 2;
+                while (diff > Math.PI) diff -= Math.PI * 2;
+                ra.root.rotation.y += diff * Math.min(1, dt * 10);
+
+                const moveStep = Math.hypot(ra.root.position.x - prevX, ra.root.position.z - prevZ) / Math.max(0.001, dt);
+                if (moveStep > 0.4) {
+                    ra.walkCycle += dt * 14;
+                    const swing = Math.sin(ra.walkCycle) * 0.75;
+                    ra.leftLeg.rotation.x = swing;
+                    ra.rightLeg.rotation.x = -swing;
+                    ra.leftArm.rotation.x = -swing * 0.85;
+                    ra.rightArm.rotation.x = swing * 0.85;
+                } else {
+                    ra.leftLeg.rotation.x *= 0.8;
+                    ra.rightLeg.rotation.x *= 0.8;
+                    ra.leftArm.rotation.x *= 0.8;
+                    ra.rightArm.rotation.x *= 0.8;
+                }
+
+                if (!ra.onGround) {
+                    ra.leftArm.rotation.x = 2.6;
+                    ra.rightArm.rotation.x = 2.6;
+                }
+            });
+
+            // 4. Update Kamera Third-Person Mengikuti Avatar
+            if (avatar) {
+                const targetFocus = new THREE.Vector3(
+                    playerPhysics.pos.x,
+                    playerPhysics.pos.y + 2.2,
+                    playerPhysics.pos.z
+                );
+                const camX = targetFocus.x + camOrbit.dist * Math.cos(camOrbit.pitch) * Math.sin(camOrbit.yaw);
+                const camY = targetFocus.y + camOrbit.dist * Math.sin(camOrbit.pitch);
+                const camZ = targetFocus.z + camOrbit.dist * Math.cos(camOrbit.pitch) * Math.cos(camOrbit.yaw);
+
+                camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 12));
+                camera.lookAt(targetFocus);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function() {
+            init3DWorld();
+            setupTouchControls();
+            animate();
+        };
+    </script>
+</body>
+</html>
