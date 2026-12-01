@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Petualangan Pulau Matematika 3D Realistik - Kelas 6</title>
+  <title>Petualangan Pulau Edukasi 3D - Multi Mapel & Materi</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -19,13 +19,13 @@
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #0c4a6e; }
     #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
     .glass-panel {
-      background: rgba(255, 255, 255, 0.93);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.75);
     }
     .glass-dark {
-      background: rgba(15, 23, 42, 0.76);
+      background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.18);
@@ -91,13 +91,13 @@
     <div class="glass-panel w-full max-w-2xl rounded-3xl shadow-2xl p-6 md:p-8 text-slate-800 max-h-[95vh] overflow-y-auto">
       <div class="text-center mb-6">
         <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 mb-2">
-          <i class="bi bi-globe-asia-australia"></i> DUNIA 3D REALISTIK • MATEMATIKA KELAS 6
+          <i class="bi bi-globe-asia-australia"></i> DUNIA 3D REALISTIK • MULTI MATA PELAJARAN SD
         </span>
         <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Petualangan Pulau Matematika 3D
+          Petualangan Pulau Edukasi 3D
         </h1>
         <p class="text-sm text-slate-600 mt-1">
-          Jelajahi kepulauan tropis 3D, lewati jembatan kayu, dan pecahkan 5 Gerbang Kuis bersama teman sekelas!
+          Pilih mata pelajaran & materi, taklukkan 5 Gerbang Kuis, dan bersaing secara live bersama teman sekelas!
         </p>
         <div id="connection-badge" class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-md"></div>
       </div>
@@ -110,7 +110,7 @@
           </div>
           <h2 class="text-lg font-bold text-slate-900 group-hover:text-white">Gabung Kelas (Siswa)</h2>
           <p class="text-xs text-slate-600 group-hover:text-blue-100 mt-1">
-            Masukkan kode kelas dari WA Guru, pilih warna petualang, dan mulai bermain.
+            Masukkan kode kelas dari WA Guru, pilih warna seragam petualang, dan mulai bermain.
           </p>
         </button>
 
@@ -120,7 +120,7 @@
           </div>
           <h2 class="text-lg font-bold text-slate-900 group-hover:text-white">Masuk sebagai Guru</h2>
           <p class="text-xs text-slate-600 group-hover:text-emerald-100 mt-1">
-            Buat kode kelas, bagikan ke WhatsApp, pantau siswa live, & rekap nilai ke Spreadsheet.
+            Pilih Mata Pelajaran & Materi, atur Bank Soal per materi, share WA, & pantau nilai siswa.
           </p>
         </button>
       </div>
@@ -146,7 +146,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kode Kelas (6 Digit dari Guru)</label>
-            <input type="text" id="stu-code" maxlength="6" placeholder="Contoh: MTK601" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold uppercase tracking-widest bg-blue-50/50 text-blue-800" />
+            <input type="text" id="stu-code" maxlength="6" placeholder="Contoh: KLS601" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-sm font-bold uppercase tracking-widest bg-blue-50/50 text-blue-800" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Warna Seragam Petualang</label>
@@ -157,6 +157,15 @@
               <button type="button" onclick="selectAvatarColor('#d97706', this)" class="color-opt w-9 h-9 rounded-full bg-amber-600 transition"></button>
               <button type="button" onclick="selectAvatarColor('#9333ea', this)" class="color-opt w-9 h-9 rounded-full bg-purple-600 transition"></button>
             </div>
+          </div>
+        </div>
+
+        <!-- Opsi Mapel/Materi saat Mode Simulasi Offline -->
+        <div id="student-offline-topic" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-2">
+          <div class="font-bold text-amber-800"><i class="bi bi-book"></i> Pilih Mapel Latihan Mandiri (Jika Mode Offline):</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="stu-offline-mapel" onchange="populateMateriDropdown('stu-offline-mapel', 'stu-offline-materi')" class="p-2 rounded-lg border border-amber-300 bg-white font-semibold text-slate-700"></select>
+            <select id="stu-offline-materi" class="p-2 rounded-lg border border-amber-300 bg-white font-semibold text-slate-700"></select>
           </div>
         </div>
 
@@ -191,9 +200,31 @@
           </div>
         </div>
 
-        <div class="flex flex-col sm:flex-row gap-2 pt-2">
+        <!-- PILIHAN MATA PELAJARAN & MATERI -->
+        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3">
+          <div class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+            <i class="bi bi-journals"></i> Pilih Mata Pelajaran & Materi Pembelajaran:
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mata Pelajaran</label>
+              <select id="teacher-mapel" onchange="onTeacherMapelChange()" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-bold text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bab / Materi</label>
+              <div class="flex gap-1.5">
+                <select id="teacher-materi" onchange="onTeacherMateriChange()" class="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-white font-bold text-sm text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none"></select>
+                <button type="button" onclick="addNewMateriPrompt()" title="Tambah Materi Baru" class="px-2.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 font-bold text-sm">
+                  <i class="bi bi-plus-lg"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
           <button onclick="openQuestionEditor()" class="flex-1 py-2.5 px-4 rounded-xl border-2 border-emerald-600 text-emerald-700 hover:bg-emerald-50 font-bold text-sm transition flex items-center justify-center gap-2">
-            <i class="bi bi-pencil-square"></i> Atur Bank Soal (5 Pos)
+            <i class="bi bi-pencil-square"></i> Kelola Bank Soal Materi Ini
           </button>
           <button onclick="startTeacherDashboard()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-2">
             <i class="bi bi-broadcast"></i> Buka Kelas & Pantau Siswa
@@ -209,8 +240,12 @@
       <div class="glass-dark text-white px-4 py-2 rounded-2xl flex items-center gap-3 pointer-events-auto shadow-lg">
         <div id="hud-avatar-dot" class="w-4 h-4 rounded-full border-2 border-white"></div>
         <div>
-          <div class="text-xs text-slate-300">Kelas: <span id="hud-class-code" class="font-bold text-amber-400"></span></div>
-          <div id="hud-player-name" class="text-sm font-bold leading-tight">Siswa</div>
+          <div class="text-[11px] text-amber-300 font-bold">
+            <span id="hud-mapel-badge">Matematika</span> • <span id="hud-materi-badge" class="text-sky-300">Pecahan</span>
+          </div>
+          <div class="text-sm font-bold leading-tight">
+            <span id="hud-player-name">Siswa</span> <span class="text-xs font-normal text-slate-300">(Kode: <span id="hud-class-code" class="font-bold text-white"></span>)</span>
+          </div>
         </div>
       </div>
 
@@ -257,11 +292,12 @@
           <i class="bi bi-broadcast"></i>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Mode Pantau Guru</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Pantau Live</span>
+            <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded" id="t-hud-mapel-materi">Matematika - Pecahan</span>
             <span class="text-xs text-slate-500" id="t-hud-teacher">Pak Guru</span>
           </div>
-          <div class="flex items-center gap-2 mt-0.5">
+          <div class="flex items-center gap-2 mt-1">
             <span class="text-lg md:text-xl font-extrabold text-slate-900">
               Kode: <span id="t-hud-code" class="text-blue-600 tracking-widest bg-blue-50 px-2.5 py-0.5 rounded-lg border border-blue-200">------</span>
             </span>
@@ -280,7 +316,7 @@
           <i class="bi bi-camera-video-fill"></i> <span id="spectator-label">Kamera Pengawas: Otomatis</span>
         </button>
         <button onclick="openQuestionEditor()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow">
-          <i class="bi bi-list-check"></i> Edit Soal
+          <i class="bi bi-list-check"></i> Edit Soal Materi
         </button>
         <button onclick="endTeacherSession()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 shadow">
           <i class="bi bi-stop-circle-fill"></i> Akhiri Sesi & Rekap
@@ -293,7 +329,7 @@
         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
           <i class="bi bi-people-fill text-blue-600"></i> Siswa Aktif Bergabung (<span id="t-student-count">0</span> Siswa)
         </h3>
-        <span class="text-[11px] text-slate-500"><i class="bi bi-arrow-repeat animate-spin inline-block"></i> Sinkronisasi otomatis setiap 2.5 detik</span>
+        <span class="text-[11px] text-slate-500"><i class="bi bi-arrow-repeat animate-spin inline-block"></i> Pembaruan otomatis setiap 2.5 detik</span>
       </div>
       <div class="overflow-x-auto overflow-y-auto flex-1">
         <table class="w-full text-left border-collapse text-xs">
@@ -319,23 +355,35 @@
     </div>
   </div>
 
-  <!-- MODAL EDITOR SOAL GURU -->
+  <!-- MODAL EDITOR BANK SOAL TERPISAH PER MAPEL & MATERI -->
   <div id="question-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white rounded-3xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-4 md:p-5 bg-emerald-600 text-white flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-lg"><i class="bi bi-journal-check"></i> Pengaturan Soal 5 Gerbang Kuis</h3>
-          <p class="text-xs text-emerald-100">Tips: Ketik pecahan dengan garis miring (contoh: <b>3/4</b> atau <b>1 2/5</b>), otomatis tampil susun atas-bawah!</p>
+          <h3 class="font-bold text-lg"><i class="bi bi-journal-check"></i> Bank Soal Terpisah per Mapel & Materi</h3>
+          <p class="text-xs text-emerald-100">Tips Pecahan: Ketik garis miring (contoh: <b>3/4</b>), otomatis tampil susun atas-bawah!</p>
         </div>
         <button onclick="closeQuestionEditor()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
+
+      <!-- Bar Filter Mapel & Materi di dalam Modal -->
+      <div class="p-3.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-emerald-800"><i class="bi bi-funnel-fill"></i> Pilih Bank Soal:</span>
+        <select id="modal-mapel-select" onchange="onModalMapelChange()" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800"></select>
+        <select id="modal-materi-select" onchange="onModalMateriChange()" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800"></select>
+        <button type="button" onclick="addNewMateriFromModal()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1">
+          <i class="bi bi-plus-circle"></i> Tambah Materi Baru
+        </button>
+      </div>
+
       <div id="question-list-container" class="p-4 md:p-6 overflow-y-auto space-y-5 flex-1 bg-slate-50"></div>
+
       <div class="p-4 bg-white border-t flex justify-end gap-2">
-        <button onclick="closeQuestionEditor()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Batal</button>
+        <button onclick="closeQuestionEditor()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">Tutup</button>
         <button onclick="saveQuestionChanges()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">
-          <i class="bi bi-cloud-check"></i> Simpan Perubahan Soal
+          <i class="bi bi-cloud-check"></i> Simpan Soal Materi Ini
         </button>
       </div>
     </div>
@@ -343,19 +391,80 @@
 
   <script>
     // =========================================================================
-    // 0. FUNGSI RENDER PECAHAN ATAS-BAWAH OTOMATIS (3/4 -> SUSUN VERTIKAL)
+    // 0. RENDER PECAHAN ATAS-BAWAH OTOMATIS (3/4 -> SUSUN VERTIKAL)
     // =========================================================================
     function formatPecahanHTML(teks) {
       if (!teks) return '';
-      // Mengubah pola angka/angka (seperti 3/4, 12/25) menjadi elemen pecahan susun atas-bawah
       return String(teks).replace(/(\d+)\s*\/\s*(\d+)/g, function(match, pembilang, penyebut) {
         return `<span class="pecahan"><span class="pembilang">${pembilang}</span><span class="penyebut">${penyebut}</span></span>`;
       });
     }
 
     // =========================================================================
-    // 1. STATE GLOBAL & BANK SOAL MATEMATIKA KELAS 6
+    // 1. REPOSITORY BANK SOAL TERPISAH BERDASARKAN MATA PELAJARAN & MATERI
     // =========================================================================
+    const REPOSITORY_SOAL = {
+      "Matematika": {
+        "Pecahan & Desimal": [
+          { no: 1, pertanyaan: "Hasil perkalian pecahan 3/4 × 24 adalah ...", opsiA: "16", opsiB: "18", opsiC: "20", opsiD: "21", kunci: "B", pembahasan: "24 dibagi 4 sama dengan 6, kemudian 6 × 3 = 18." },
+          { no: 2, pertanyaan: "Bentuk bilangan desimal dari pecahan 3/5 adalah ...", opsiA: "0,35", opsiB: "0,5", opsiC: "0,6", opsiD: "0,75", kunci: "C", pembahasan: "Ubah penyebut menjadi 10: 3/5 = 6/10 = 0,6." },
+          { no: 3, pertanyaan: "Hasil penjumlahan pecahan 1/2 + 2/5 adalah ...", opsiA: "3/7", opsiB: "7/10", opsiC: "9/10", opsiD: "3/10", kunci: "C", pembahasan: "Samakan penyebut menjadi 10: 5/10 + 4/10 = 9/10." },
+          { no: 4, pertanyaan: "Urutan pecahan 1/2, 3/4, dan 2/5 dari yang terkecil adalah ...", opsiA: "2/5, 1/2, 3/4", opsiB: "1/2, 2/5, 3/4", opsiC: "3/4, 1/2, 2/5", opsiD: "2/5, 3/4, 1/2", kunci: "A", pembahasan: "Dalam desimal: 2/5 = 0,40; 1/2 = 0,50; dan 3/4 = 0,75." },
+          { no: 5, pertanyaan: "Hasil pembagian pecahan 3/4 ÷ 1/2 adalah ...", opsiA: "3/8", opsiB: "1 1/2", opsiC: "2/3", opsiD: "1/4", kunci: "B", pembahasan: "3/4 × 2/1 = 6/4 = 3/2 = 1 1/2." }
+        ],
+        "Rasio & Bangun Ruang": [
+          { no: 1, pertanyaan: "Rasio kelereng Andi dan Budi adalah 2 : 5. Jika kelereng Andi ada 14 butir, jumlah kelereng Budi adalah ...", opsiA: "28 butir", opsiB: "30 butir", opsiC: "35 butir", opsiD: "40 butir", kunci: "C", pembahasan: "1 bagian rasio = 14 ÷ 2 = 7. Kelereng Budi = 5 × 7 = 35 butir." },
+          { no: 2, pertanyaan: "Sebuah bak mandi berbentuk kubus memiliki panjang rusuk 8 dm. Volume maksimal air yang dapat ditampung adalah ...", opsiA: "64 liter", opsiB: "384 liter", opsiC: "512 liter", opsiD: "524 liter", kunci: "C", pembahasan: "Volume kubus = s × s × s = 8 × 8 × 8 = 512 dm³ (512 liter)." },
+          { no: 3, pertanyaan: "Sebuah balok memiliki panjang 10 cm, lebar 6 cm, dan tinggi 5 cm. Volume balok tersebut adalah ... cm³.", opsiA: "150", opsiB: "250", opsiC: "300", opsiD: "350", kunci: "C", pembahasan: "Volume balok = p × l × t = 10 × 6 × 5 = 300 cm³." },
+          { no: 4, pertanyaan: "Perbandingan siswa laki-laki dan perempuan di kelas 6 adalah 3 : 4. Jika jumlah seluruh siswa 28 anak, banyak siswa perempuan adalah ...", opsiA: "12 anak", opsiB: "14 anak", opsiC: "16 anak", opsiD: "18 anak", kunci: "C", pembahasan: "Total bagian = 3 + 4 = 7. Siswa perempuan = (4/7) × 28 = 16 anak." },
+          { no: 5, pertanyaan: "Dalam kotak terdapat 4 bola merah dan 6 bola biru. Peluang terambilnya 1 bola merah secara acak adalah ...", opsiA: "4/6", opsiB: "2/5", opsiC: "3/5", opsiD: "1/4", kunci: "B", pembahasan: "Total bola = 10. Peluang bola merah = 4/10 disederhanakan menjadi 2/5." }
+        ]
+      },
+      "IPAS": {
+        "Tata Surya & Bumi": [
+          { no: 1, pertanyaan: "Planet terbesar di dalam sistem Tata Surya kita adalah ...", opsiA: "Saturnus", opsiB: "Jupiter", opsiC: "Uranus", opsiD: "Neptunus", kunci: "B", pembahasan: "Jupiter adalah planet terbesar dengan diameter sekitar 142.984 km." },
+          { no: 2, pertanyaan: "Peristiwa terjadinya pergantian siang dan malam di Bumi disebabkan oleh ...", opsiA: "Revolusi Bumi", opsiB: "Rotasi Bumi", opsiC: "Revolusi Bulan", opsiD: "Gerhana Matahari", kunci: "B", pembahasan: "Rotasi Bumi pada porosnya membutuhkan waktu 24 jam." },
+          { no: 3, pertanyaan: "Planet yang dijuluki sebagai Planet Merah karena permukaan besinya berkarat adalah ...", opsiA: "Merkurius", opsiB: "Venus", opsiC: "Mars", opsiD: "Saturnus", kunci: "C", pembahasan: "Mars tampak kemerahan akibat kandungan besi oksida di permukaannya." },
+          { no: 4, pertanyaan: "Benda langit yang memiliki ekor cahaya saat melintas mendekati Matahari disebut ...", opsiA: "Asteroid", opsiB: "Meteoroid", opsiC: "Komet", opsiD: "Satelit", kunci: "C", pembahasan: "Komet tersusun dari es dan debu yang menyublim saat mendekati Matahari." },
+          { no: 5, pertanyaan: "Gerhana Matahari total terjadi apabila posisi Bulan berada di antara ...", opsiA: "Bumi dan Mars", opsiB: "Matahari dan Bumi", opsiC: "Bumi dan Jupiter", opsiD: "Matahari dan Venus", kunci: "B", pembahasan: "Bayangan Bulan jatuh ke permukaan Bumi sehingga menutupi cahaya Matahari." }
+        ],
+        "Sistem Gerak & Rangka Manusia": [
+          { no: 1, pertanyaan: "Tulang yang berfungsi melindungi organ jantung dan paru-paru adalah ...", opsiA: "Tulang tengkorak", opsiB: "Tulang rusuk dan dada", opsiC: "Tulang panggul", opsiD: "Tulang pengumpil", kunci: "B", pembahasan: "Rongga dada dibentuk oleh tulang rusuk dan tulang dada untuk melindungi jantung serta paru-paru." },
+          { no: 2, pertanyaan: "Sendi yang memungkinkan gerakan ke segala arah, seperti pada pangkal lengan dan paha, disebut ...", opsiA: "Sendi engsel", opsiB: "Sendi putar", opsiC: "Sendi peluru", opsiD: "Sendi pelana", kunci: "C", pembahasan: "Sendi peluru menghubungkan tulang berbentuk bonggol dan mangkuk sehingga bebas bergerak ke segala arah." },
+          { no: 3, pertanyaan: "Alat gerak aktif pada tubuh manusia yang mampu berkontraksi dan berelaksasi adalah ...", opsiA: "Tulang", opsiB: "Otot", opsiC: "Sendi", opsiD: "Saraf", kunci: "B", pembahasan: "Otot disebut alat gerak aktif karena dapat menggerakkan tulang." },
+          { no: 4, pertanyaan: "Kelainan tulang belakang yang melengkung terlalu ke samping kiri atau kanan disebut ...", opsiA: "Kifosis", opsiB: "Lordosis", opsiC: "Skoliosis", opsiD: "Osteoporosis", kunci: "C", pembahasan: "Skoliosis adalah kelainan tulang punggung melengkung membentuk huruf S atau C." },
+          { no: 5, pertanyaan: "Vitamin yang sangat dibutuhkan tubuh untuk membantu penyerapan kalsium dan menjaga kesehatan tulang adalah ...", opsiA: "Vitamin A", opsiB: "Vitamin B", opsiC: "Vitamin C", opsiD: "Vitamin D", kunci: "D", pembahasan: "Vitamin D membantu penyerapan kalsium untuk kepadatan tulang." }
+        ]
+      },
+      "Bahasa Indonesia": {
+        "Teks Eksplanasi & Ide Pokok": [
+          { no: 1, pertanyaan: "Paragraf yang kalimat utamanya terletak di awal paragraf disebut paragraf ...", opsiA: "Induktif", opsiB: "Deduktif", opsiC: "Campuran", opsiD: "Naratif", kunci: "B", pembahasan: "Deduktif memiliki ide pokok di awal kalimat, sedangkan induktif di akhir." },
+          { no: 2, pertanyaan: "Teks yang menjelaskan proses terjadinya suatu fenomena alam atau sosial secara ilmiah disebut teks ...", opsiA: "Prosedur", opsiB: "Deskripsi", opsiC: "Eksplanasi", opsiD: "Persuasi", kunci: "C", pembahasan: "Teks eksplanasi memaparkan sebab-akibat terjadinya suatu fenomena." },
+          { no: 3, pertanyaan: "Kata tanya yang tepat untuk menanyakan proses atau cara terjadinya suatu peristiwa adalah ...", opsiA: "Siapa", opsiB: "Kapan", opsiC: "Bagaimana", opsiD: "Di mana", kunci: "C", pembahasan: "Kata tanya 'Bagaimana' digunakan untuk menanyakan proses, keadaan, atau cara." },
+          { no: 4, pertanyaan: "Sinonim dari kata 'inovasi' dalam bacaan ilmu pengetahuan adalah ...", opsiA: "Pembaruan", opsiB: "Penghapusan", opsiC: "Pengulangan", opsiD: "Penundaan", kunci: "A", pembahasan: "Inovasi bermakna penemuan baru atau pembaruan." },
+          { no: 5, pertanyaan: "Penulisan kata baku yang tepat sesuai KBBI adalah ...", opsiA: "Aktifitas", opsiB: "Apotik", opsiC: "Analisis", opsiD: "Nafas", kunci: "C", pembahasan: "Bentuk baku yang benar adalah Analisis (bukan analisa), Aktivitas, Apotek, dan Napas." }
+        ]
+      },
+      "Pendidikan Pancasila": {
+        "Pengamalan Nilai Pancasila": [
+          { no: 1, pertanyaan: "Mengutamakan musyawarah mufakat dalam mengambil keputusan bersama di kelas merupakan pengamalan sila ke-...", opsiA: "2", opsiB: "3", opsiC: "4", opsiD: "5", kunci: "C", pembahasan: "Musyawarah merupakan ciri utama sila keempat Pancasila." },
+          { no: 2, pertanyaan: "Menghormati teman yang sedang menjalankan ibadah sesuai agamanya mencerminkan sila ke-...", opsiA: "1", opsiB: "2", opsiC: "3", opsiD: "4", kunci: "A", pembahasan: "Toleransi antarumat beragama adalah wujud sila Ketuhanan Yang Maha Esa." },
+          { no: 3, pertanyaan: "Bangga menggunakan produk buatan dalam negeri Indonesia merupakan pengamalan sila ke-...", opsiA: "1", opsiB: "2", opsiC: "3", opsiD: "5", kunci: "C", pembahasan: "Cinta tanah air dan bangga berbangsa Indonesia merupakan nilai Persatuan Indonesia." },
+          { no: 4, pertanyaan: "Bersikap adil terhadap semua teman tanpa membeda-bedakan status sosial sesuai dengan sila ke-...", opsiA: "2", opsiB: "3", opsiC: "4", opsiD: "5", kunci: "D", pembahasan: "Keadilan sosial bagi seluruh rakyat Indonesia tercermin dalam sikap adil kepada sesama." },
+          { no: 5, pertanyaan: "Menjenguk teman kelas yang sedang sakit merupakan wujud kepedulian sesuai sila ke-...", opsiA: "1", opsiB: "2", opsiC: "3", opsiD: "4", kunci: "B", pembahasan: "Saling mencintai sesama manusia dan tenggang rasa adalah pengamalan sila kedua." }
+        ]
+      },
+      "Bahasa Inggris": {
+        "Simple Past & Daily Activities": [
+          { no: 1, pertanyaan: "Yesterday, Rani ... to the library with her classmates.", opsiA: "go", opsiB: "goes", opsiC: "went", opsiD: "going", kunci: "C", pembahasan: "Karena ada keterangan waktu lampau 'Yesterday', gunakan Verb 2 dari go yaitu 'went'." },
+          { no: 2, pertanyaan: "What is the English translation of 'Saya sedang membaca buku matematika'?", opsiA: "I read a math book", opsiB: "I am reading a math book", opsiC: "I was read a math book", opsiD: "I will reading a math book", kunci: "B", pembahasan: "Kejadian yang sedang berlangsung menggunakan Present Continuous: Subject + am/is/are + Verb-ing." },
+          { no: 3, pertanyaan: "My mother ... delicious fried rice in the kitchen this morning.", opsiA: "cooked", opsiB: "cooks", opsiC: "cooking", opsiD: "cook", kunci: "A", pembahasan: "'This morning' (tadi pagi) menunjukkan waktu lampau sehingga memakai Verb 2 'cooked'." },
+          { no: 4, pertanyaan: "Andi is 145 cm tall. Budi is 150 cm tall. Budi is ... than Andi.", opsiA: "tall", opsiB: "taller", opsiC: "tallest", opsiD: "more tall", kunci: "B", pembahasan: "Perbandingan dua orang (comparative) untuk kata sifat pendek ditambahkan akhiran -er (taller)." },
+          { no: 5, pertanyaan: "We must keep our classroom clean. The word 'clean' means ...", opsiA: "Kotor", opsiB: "Rapi", opsiC: "Bersih", opsiD: "Luas", kunci: "C", pembahasan: "Clean dalam bahasa Indonesia artinya bersih." }
+        ]
+      }
+    };
+
     let APP_STATE = {
       role: null,
       playerId: 'plr_' + Math.random().toString(36).substring(2, 9),
@@ -363,6 +472,8 @@
       playerAbsen: '',
       avatarColor: '#2563eb',
       classCode: '',
+      selectedMapel: 'Matematika',
+      selectedMateri: 'Pecahan & Desimal',
       score: 0,
       correctCount: 0,
       wrongCount: 0,
@@ -378,46 +489,78 @@
       remotePlayers: {}
     };
 
-    let BANK_SOAL = [
-      {
-        no: 1,
-        pertanyaan: "Hasil perkalian pecahan 3/4 × 24 adalah ...",
-        opsiA: "16", opsiB: "18", opsiC: "20", opsiD: "21",
-        kunci: "B",
-        pembahasan: "24 dibagi 4 sama dengan 6, kemudian 6 × 3 = 18."
-      },
-      {
-        no: 2,
-        pertanyaan: "Bentuk bilangan desimal dari pecahan 3/5 adalah ...",
-        opsiA: "0,35", opsiB: "0,5", opsiC: "0,6", opsiD: "0,75",
-        kunci: "C",
-        pembahasan: "Ubah penyebut menjadi 10: 3/5 = 6/10 = 0,6."
-      },
-      {
-        no: 3,
-        pertanyaan: "Hasil penjumlahan pecahan 1/2 + 2/5 adalah ...",
-        opsiA: "3/7", opsiB: "7/10", opsiC: "9/10", opsiD: "3/10",
-        kunci: "C",
-        pembahasan: "Samakan penyebut menjadi 10: 5/10 + 4/10 = 9/10."
-      },
-      {
-        no: 4,
-        pertanyaan: "Sebuah bak mandi berbentuk kubus memiliki panjang rusuk 8 dm. Volume maksimal air yang dapat ditampung adalah ...",
-        opsiA: "64 liter", opsiB: "384 liter", opsiC: "512 liter", opsiD: "524 liter",
-        kunci: "C",
-        pembahasan: "Volume kubus = s × s × s = 8 × 8 × 8 = 512 dm³ (512 liter)."
-      },
-      {
-        no: 5,
-        pertanyaan: "Dalam kotak terdapat 4 bola merah dan 6 bola biru. Peluang terambilnya 1 bola merah secara acak adalah ...",
-        opsiA: "4/6", opsiB: "2/5", opsiC: "3/5", opsiD: "1/4",
-        kunci: "B",
-        pembahasan: "Total bola = 10. Peluang bola merah = 4/10 disederhanakan menjadi 2/5."
+    let ACTIVE_QUESTIONS = JSON.parse(JSON.stringify(REPOSITORY_SOAL["Matematika"]["Pecahan & Desimal"]));
+
+    // =========================================================================
+    // INISIALISASI DROPDOWN MAPEL & MATERI
+    // =========================================================================
+    function populateMapelDropdown(selectId, selectedVal) {
+      const el = document.getElementById(selectId);
+      if (!el) return;
+      const mapels = Object.keys(REPOSITORY_SOAL);
+      el.innerHTML = mapels.map(m => `<option value="${m}" ${m === selectedVal ? 'selected' : ''}>${m}</option>`).join('');
+    }
+
+    function populateMateriDropdown(mapelSelectId, materiSelectId, selectedMateri) {
+      const mapel = document.getElementById(mapelSelectId).value;
+      const el = document.getElementById(materiSelectId);
+      if (!el || !REPOSITORY_SOAL[mapel]) return;
+      const materis = Object.keys(REPOSITORY_SOAL[mapel]);
+      const chosen = materis.includes(selectedMateri) ? selectedMateri : materis[0];
+      el.innerHTML = materis.map(mat => `<option value="${mat}" ${mat === chosen ? 'selected' : ''}>${mat}</option>`).join('');
+    }
+
+    function onTeacherMapelChange() {
+      const mapel = document.getElementById('teacher-mapel').value;
+      APP_STATE.selectedMapel = mapel;
+      populateMateriDropdown('teacher-mapel', 'teacher-materi');
+      onTeacherMateriChange();
+    }
+
+    function onTeacherMateriChange() {
+      const mapel = document.getElementById('teacher-mapel').value;
+      const materi = document.getElementById('teacher-materi').value;
+      APP_STATE.selectedMapel = mapel;
+      APP_STATE.selectedMateri = materi;
+      ACTIVE_QUESTIONS = JSON.parse(JSON.stringify(REPOSITORY_SOAL[mapel][materi]));
+    }
+
+    async function addNewMateriPrompt() {
+      const mapel = document.getElementById('teacher-mapel').value;
+      const { value: newMateri } = await Swal.fire({
+        title: `Tambah Materi Baru (${mapel})`,
+        input: 'text',
+        inputLabel: 'Masukkan nama bab atau materi baru:',
+        inputPlaceholder: 'Contoh: Operasi Hitung Campuran',
+        showCancelButton: true,
+        confirmButtonText: 'Buat Materi',
+        cancelButtonText: 'Batal'
+      });
+
+      if (newMateri && newMateri.trim()) {
+        const cleanMateri = newMateri.trim();
+        if (!REPOSITORY_SOAL[mapel][cleanMateri]) {
+          REPOSITORY_SOAL[mapel][cleanMateri] = [
+            { no: 1, pertanyaan: `Soal 1 materi ${cleanMateri}...`, opsiA: "Pilihan A", opsiB: "Pilihan B", opsiC: "Pilihan C", opsiD: "Pilihan D", kunci: "A", pembahasan: "" },
+            { no: 2, pertanyaan: `Soal 2 materi ${cleanMateri}...`, opsiA: "Pilihan A", opsiB: "Pilihan B", opsiC: "Pilihan C", opsiD: "Pilihan D", kunci: "B", pembahasan: "" },
+            { no: 3, pertanyaan: `Soal 3 materi ${cleanMateri}...`, opsiA: "Pilihan A", opsiB: "Pilihan B", opsiC: "Pilihan C", opsiD: "Pilihan D", kunci: "C", pembahasan: "" },
+            { no: 4, pertanyaan: `Soal 4 materi ${cleanMateri}...`, opsiA: "Pilihan A", opsiB: "Pilihan B", opsiC: "Pilihan C", opsiD: "Pilihan D", kunci: "D", pembahasan: "" },
+            { no: 5, pertanyaan: `Soal 5 materi ${cleanMateri}...`, opsiA: "Pilihan A", opsiB: "Pilihan B", opsiC: "Pilihan C", opsiD: "Pilihan D", kunci: "A", pembahasan: "" }
+          ];
+        }
+        populateMateriDropdown('teacher-mapel', 'teacher-materi', cleanMateri);
+        onTeacherMateriChange();
+        openQuestionEditor();
       }
-    ];
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
       generateClassCode();
+      populateMapelDropdown('teacher-mapel', APP_STATE.selectedMapel);
+      populateMateriDropdown('teacher-mapel', 'teacher-materi', APP_STATE.selectedMateri);
+      populateMapelDropdown('stu-offline-mapel', APP_STATE.selectedMapel);
+      populateMateriDropdown('stu-offline-mapel', 'stu-offline-materi', APP_STATE.selectedMateri);
+
       const urlParams = new URLSearchParams(window.location.search);
       const sharedCode = urlParams.get('kode') || urlParams.get('code');
       if (sharedCode) {
@@ -429,6 +572,7 @@
       if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith('http')) {
         badge.className = "mt-2 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700";
         badge.innerHTML = `<i class="bi bi-cloud-check-fill"></i> Terhubung ke Google Spreadsheet`;
+        document.getElementById('student-offline-topic').classList.add('hidden');
       } else {
         badge.className = "mt-2 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800";
         badge.innerHTML = `<i class="bi bi-hdd-network"></i> Mode Simulasi Lokal (Isi GAS_WEB_APP_URL untuk Online)`;
@@ -436,7 +580,7 @@
     });
 
     // =========================================================================
-    // 2. ENGINE 3D REALISTIK (PBR TEXTURES, ATMOSPHERE, WAVES, RICH MODELS)
+    // 2. ENGINE 3D REALISTIK (THREE.JS: PBR, SHADOWS, SKYBOX, PULAU & GERBANG)
     // =========================================================================
     const canvas = document.getElementById('game-canvas');
     const scene = new THREE.Scene();
@@ -453,7 +597,6 @@
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
 
-    // Kubah Langit Realistik & Matahari
     const skyCanvas = document.createElement('canvas');
     skyCanvas.width = 32; skyCanvas.height = 512;
     const skyCtx = skyCanvas.getContext('2d');
@@ -498,7 +641,6 @@
     dirLight.shadow.bias = -0.0004;
     scene.add(dirLight);
 
-    // Tekstur Prosedural PBR
     function createGrassPBR() {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 512;
@@ -506,10 +648,8 @@
       ctx.fillStyle = '#2e7d32';
       ctx.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 9000; i++) {
-        const x = Math.random() * 512;
-        const y = Math.random() * 512;
         ctx.fillStyle = ['#1b5e20', '#388e3c', '#4caf50', '#66bb6a', '#81c784'][i % 5];
-        ctx.fillRect(x, y, 2, 5);
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 5);
       }
       for (let f = 0; f < 140; f++) {
         ctx.fillStyle = f % 2 === 0 ? '#fef08a' : '#ffffff';
@@ -583,12 +723,8 @@
 
     const waterGeo = new THREE.PlaneGeometry(650, 650, 64, 64);
     const waterMat = new THREE.MeshStandardMaterial({
-      map: waterTex,
-      bumpMap: waterTex,
-      bumpScale: 0.18,
-      color: 0x0ea5e9,
-      roughness: 0.14,
-      metalness: 0.72
+      map: waterTex, bumpMap: waterTex, bumpScale: 0.18,
+      color: 0x0ea5e9, roughness: 0.14, metalness: 0.72
     });
     const water = new THREE.Mesh(waterGeo, waterMat);
     water.rotation.x = -Math.PI / 2;
@@ -603,7 +739,6 @@
 
     function createRealisticIsland(x, z, radiusTop, radiusBottom, height) {
       const group = new THREE.Group();
-
       const rockGeo = new THREE.CylinderGeometry(radiusTop * 0.96, radiusBottom, height, 24, 4);
       const posAttr = rockGeo.attributes.position;
       for (let i = 0; i < posAttr.count; i++) {
@@ -626,28 +761,25 @@
       rock.castShadow = true;
       group.add(rock);
 
-      const sandGeo = new THREE.CylinderGeometry(radiusTop * 1.02, radiusTop * 0.98, 0.35, 28);
-      const sandMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85 });
-      const sand = new THREE.Mesh(sandGeo, sandMat);
+      const sand = new THREE.Mesh(
+        new THREE.CylinderGeometry(radiusTop * 1.02, radiusTop * 0.98, 0.35, 28),
+        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85 })
+      );
       sand.position.y = 0.08;
       sand.receiveShadow = true;
       group.add(sand);
 
-      const topGeo = new THREE.CylinderGeometry(radiusTop * 0.96, radiusTop, 0.45, 28);
-      const topMat = new THREE.MeshStandardMaterial({
-        map: grassTex, bumpMap: grassTex, bumpScale: 0.08, roughness: 0.78
-      });
-      const top = new THREE.Mesh(topGeo, topMat);
+      const top = new THREE.Mesh(
+        new THREE.CylinderGeometry(radiusTop * 0.96, radiusTop, 0.45, 28),
+        new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassTex, bumpScale: 0.08, roughness: 0.78 })
+      );
       top.position.y = 0.28;
       top.receiveShadow = true;
       group.add(top);
 
       for (let r = 0; r < 4; r++) {
         const ang = (r / 4) * Math.PI * 2 + 0.5;
-        const stone = new THREE.Mesh(
-          new THREE.DodecahedronGeometry(0.65 + (r % 2) * 0.3, 1),
-          rockMat
-        );
+        const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (r % 2) * 0.3, 1), rockMat);
         stone.position.set(Math.cos(ang) * (radiusTop * 0.82), 0.55, Math.sin(ang) * (radiusTop * 0.82));
         stone.castShadow = true;
         stone.receiveShadow = true;
@@ -656,7 +788,6 @@
 
       group.position.set(x, 0, z);
       scene.add(group);
-
       platforms.push({ type: 'circle', x, z, r: radiusTop, topY: 0.5 });
       return group;
     }
@@ -671,10 +802,7 @@
       bridgeGroup.position.set((x1 + x2) / 2, 0.35, (z1 + z2) / 2);
       bridgeGroup.rotation.y = angle;
 
-      const woodMat = new THREE.MeshStandardMaterial({
-        map: woodTex, bumpMap: woodTex, bumpScale: 0.08, roughness: 0.75
-      });
-
+      const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: woodTex, bumpScale: 0.08, roughness: 0.75 });
       const plankCount = Math.floor(len / 0.75);
       for (let i = 0; i < plankCount; i++) {
         const zPos = -len / 2 + (i + 0.5) * (len / plankCount);
@@ -697,9 +825,8 @@
         railTop.castShadow = true;
         bridgeGroup.add(railTop);
 
-        const postCount = 5;
-        for (let p = 0; p <= postCount; p++) {
-          const pz = -len / 2 + (p / postCount) * len;
+        for (let p = 0; p <= 5; p++) {
+          const pz = -len / 2 + (p / 5) * len;
           const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.15, 0.2), woodMat);
           post.position.set(offset, 0.5, pz);
           post.castShadow = true;
@@ -713,8 +840,10 @@
 
     function createRealisticTree(x, z, scale = 1) {
       const tree = new THREE.Group();
-      const trunkMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.9 });
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.42 * scale, 2.5 * scale, 10), trunkMat);
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22 * scale, 0.42 * scale, 2.5 * scale, 10),
+        new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.9 })
+      );
       trunk.position.y = 1.25 * scale;
       trunk.castShadow = true;
       trunk.receiveShadow = true;
@@ -730,12 +859,7 @@
       spheres.forEach((sp, i) => {
         const leaf = new THREE.Mesh(
           new THREE.IcosahedronGeometry(sp.r * scale, 1),
-          new THREE.MeshStandardMaterial({
-            color: foliageColors[i % foliageColors.length],
-            bumpMap: grassTex,
-            bumpScale: 0.05,
-            roughness: 0.72
-          })
+          new THREE.MeshStandardMaterial({ color: foliageColors[i % 3], bumpMap: grassTex, bumpScale: 0.05, roughness: 0.72 })
         );
         leaf.position.set(sp.x * scale, sp.y * scale, sp.z * scale);
         leaf.castShadow = true;
@@ -768,12 +892,8 @@
 
     function createQuizGate(gateNumber, x, z) {
       const gateGroup = new THREE.Group();
-      const goldMat = new THREE.MeshStandardMaterial({
-        color: 0xf59e0b, metalness: 0.75, roughness: 0.22
-      });
-      const stoneBaseMat = new THREE.MeshStandardMaterial({
-        map: rockTex, roughness: 0.85
-      });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.22 });
+      const stoneBaseMat = new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.85 });
 
       [-2.4, 2.4].forEach(px => {
         const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 1.1), stoneBaseMat);
@@ -814,9 +934,7 @@
       gateGroup.position.set(x, 0.45, z);
       scene.add(gateGroup);
 
-      gateObjects.push({
-        gateNumber, x, z, group: gateGroup, portal, crystal, portalMat, solved: false
-      });
+      gateObjects.push({ gateNumber, x, z, group: gateGroup, portal, crystal, portalMat, solved: false });
     }
 
     for (let i = 0; i < 18; i++) {
@@ -1064,13 +1182,18 @@
     function shareToWhatsApp() {
       const code = getActiveClassCode();
       const teacher = document.getElementById('teacher-name').value.trim() || 'Guru';
+      const mapel = APP_STATE.selectedMapel;
+      const materi = APP_STATE.selectedMateri;
       const gameLink = getShareUrlWithCode(code);
 
       const message = 
-`🎮 *UNDANGAN GAME EDUKASI 3D MATEMATIKA KELAS 6* 🎮
-Halo anak-anak hebat! Yuk gabung bermain bersama ${teacher} di *Petualangan Pulau Matematika 3D*.
+`🎮 *UNDANGAN GAME EDUKASI 3D INTERAKTIF* 🎮
+Halo anak-anak hebat! Yuk gabung bermain bersama ${teacher} di *Petualangan Pulau Edukasi 3D*.
 
+📚 *Mata Pelajaran:* ${mapel}
+📖 *Materi:* ${materi}
 🔑 *KODE KELAS:* *${code}*
+
 🔗 *Klik Link Langsung Main:*
 ${gameLink}
 
@@ -1167,8 +1290,21 @@ ${gameLink}
         return;
       }
 
-      if (resp.questions && resp.questions.length >= 5) {
-        BANK_SOAL = resp.questions;
+      if (resp.status === 'offline') {
+        // Ambil dari pilihan offline siswa
+        const offMapel = document.getElementById('stu-offline-mapel').value;
+        const offMateri = document.getElementById('stu-offline-materi').value;
+        APP_STATE.selectedMapel = offMapel;
+        APP_STATE.selectedMateri = offMateri;
+        ACTIVE_QUESTIONS = JSON.parse(JSON.stringify(REPOSITORY_SOAL[offMapel][offMateri]));
+      } else {
+        APP_STATE.selectedMapel = resp.mapel || 'Matematika';
+        APP_STATE.selectedMateri = resp.materi || 'Umum';
+        if (resp.questions && resp.questions.length >= 5) {
+          ACTIVE_QUESTIONS = resp.questions;
+        } else if (REPOSITORY_SOAL[APP_STATE.selectedMapel] && REPOSITORY_SOAL[APP_STATE.selectedMapel][APP_STATE.selectedMateri]) {
+          ACTIVE_QUESTIONS = JSON.parse(JSON.stringify(REPOSITORY_SOAL[APP_STATE.selectedMapel][APP_STATE.selectedMateri]));
+        }
       }
 
       APP_STATE.role = 'student';
@@ -1181,6 +1317,8 @@ ${gameLink}
       document.getElementById('student-hud').classList.remove('hidden');
       document.getElementById('hud-class-code').textContent = code;
       document.getElementById('hud-player-name').textContent = `${absen}. ${name}`;
+      document.getElementById('hud-mapel-badge').textContent = APP_STATE.selectedMapel;
+      document.getElementById('hud-materi-badge').textContent = APP_STATE.selectedMateri;
       document.getElementById('hud-avatar-dot').style.backgroundColor = APP_STATE.avatarColor;
 
       spawnLocalAvatar();
@@ -1203,10 +1341,13 @@ ${gameLink}
       APP_STATE.isQuizOpen = true;
       APP_STATE.statusText = `Menjawab Pos ${gateObj.gateNumber}`;
 
-      const soal = BANK_SOAL[gateObj.gateNumber - 1] || BANK_SOAL[0];
+      const soal = ACTIVE_QUESTIONS[gateObj.gateNumber - 1] || ACTIVE_QUESTIONS[0];
 
       Swal.fire({
-        title: `<span class="text-blue-600 text-lg font-extrabold">Gerbang Tantangan Pos ${gateObj.gateNumber}</span>`,
+        title: `
+          <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider">${APP_STATE.selectedMapel} • ${APP_STATE.selectedMateri}</div>
+          <div class="text-blue-600 text-lg font-extrabold mt-0.5">Gerbang Tantangan Pos ${gateObj.gateNumber}</div>
+        `,
         html: `
           <div class="text-left bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-4">
             <p class="text-slate-800 font-semibold text-base leading-loose">${formatPecahanHTML(soal.pertanyaan)}</p>
@@ -1228,7 +1369,7 @@ ${gameLink}
     }
 
     window.submitGateAnswer = async function(gateNum, chosenOpt) {
-      const soal = BANK_SOAL[gateNum - 1] || BANK_SOAL[0];
+      const soal = ACTIVE_QUESTIONS[gateNum - 1] || ACTIVE_QUESTIONS[0];
       const gateObj = gateObjects.find(g => g.gateNumber === gateNum);
       const isCorrect = (chosenOpt === soal.kunci);
       const pembahasanHTML = formatPecahanHTML(soal.pembahasan || 'Hebat! Gerbang terbuka, lanjutkan perjalananmu.');
@@ -1284,6 +1425,8 @@ ${gameLink}
       await callGAS({
         action: 'submit_final',
         kode_kelas: APP_STATE.classCode,
+        mapel: APP_STATE.selectedMapel,
+        materi: APP_STATE.selectedMateri,
         player_id: APP_STATE.playerId,
         nama_siswa: APP_STATE.playerName,
         absen: APP_STATE.playerAbsen,
@@ -1300,7 +1443,7 @@ ${gameLink}
         title: 'Petualangan Selesai!',
         html: `
           <div class="space-y-2 text-sm">
-            <p>Selamat <b>${APP_STATE.playerName}</b>, kamu telah menaklukkan seluruh Kepulauan Matematika!</p>
+            <p>Selamat <b>${APP_STATE.playerName}</b>, kamu telah menyelesaikan kuis <b>${APP_STATE.selectedMapel} (${APP_STATE.selectedMateri})</b>!</p>
             <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 font-bold text-emerald-800 text-lg">
               Skor Akhir: ${APP_STATE.score} / 100
             </div>
@@ -1314,19 +1457,32 @@ ${gameLink}
     async function startTeacherDashboard() {
       const teacherName = document.getElementById('teacher-name').value.trim() || 'Pak Guru';
       const code = document.getElementById('teacher-code').value.trim().toUpperCase();
+      const mapel = document.getElementById('teacher-mapel').value;
+      const materi = document.getElementById('teacher-materi').value;
 
       if (code.length < 4) {
         Swal.fire('Kode Kelas Tidak Valid', 'Pastikan kode kelas terdiri dari 4–6 karakter.', 'warning');
         return;
       }
 
+      APP_STATE.selectedMapel = mapel;
+      APP_STATE.selectedMateri = materi;
+      ACTIVE_QUESTIONS = JSON.parse(JSON.stringify(REPOSITORY_SOAL[mapel][materi]));
+
       Swal.fire({ title: 'Membuka Sesi Kelas...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      await callGAS({
+      const resp = await callGAS({
         action: 'create_session',
         kode_kelas: code,
-        nama_guru: teacherName
+        nama_guru: teacherName,
+        mapel: mapel,
+        materi: materi
       });
       Swal.close();
+
+      if (resp && resp.questions && resp.questions.length >= 5) {
+        ACTIVE_QUESTIONS = resp.questions;
+        REPOSITORY_SOAL[mapel][materi] = resp.questions;
+      }
 
       APP_STATE.role = 'teacher';
       APP_STATE.playerName = teacherName;
@@ -1336,6 +1492,7 @@ ${gameLink}
       document.getElementById('teacher-hud').classList.remove('hidden');
       document.getElementById('t-hud-teacher').textContent = teacherName;
       document.getElementById('t-hud-code').textContent = code;
+      document.getElementById('t-hud-mapel-materi').textContent = `${mapel} • ${materi}`;
 
       startMultiplayerSync();
     }
@@ -1371,6 +1528,9 @@ ${gameLink}
       });
     }
 
+    // =========================================================================
+    // EDITOR BANK SOAL TERPISAH PER MAPEL & MATERI
+    // =========================================================================
     function updateQuestionPreview(idx) {
       const rawText = document.getElementById(`q-text-${idx}`).value;
       const previewEl = document.getElementById(`q-preview-${idx}`);
@@ -1379,18 +1539,22 @@ ${gameLink}
       }
     }
 
-    function openQuestionEditor() {
+    function renderEditorQuestions(mapel, materi) {
+      const soalList = REPOSITORY_SOAL[mapel][materi] || [];
       const container = document.getElementById('question-list-container');
-      container.innerHTML = BANK_SOAL.map((q, idx) => `
+      container.innerHTML = soalList.map((q, idx) => `
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
-          <div class="font-bold text-xs text-emerald-700 uppercase">Soal Pos Gerbang #${idx + 1}</div>
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-xs text-emerald-700 uppercase">Soal Pos Gerbang #${idx + 1}</span>
+            <span class="text-[11px] font-semibold text-slate-400">${mapel} — ${materi}</span>
+          </div>
           <textarea id="q-text-${idx}" oninput="updateQuestionPreview(${idx})" rows="2" class="w-full p-2.5 border rounded-xl text-sm font-medium">${q.pertanyaan}</textarea>
           <div id="q-preview-${idx}" class="px-3 py-1.5 bg-blue-50/70 rounded-lg text-sm text-slate-800 border border-blue-100 leading-loose">
             <span class="text-[10px] uppercase font-bold text-slate-400 mr-1">Pratinjau:</span> ${formatPecahanHTML(q.pertanyaan)}
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <input id="q-optA-${idx}" value="${q.opsiA}" placeholder="Opsi A (misal: 3/4)" class="p-2 border rounded-lg" />
-            <input id="q-optB-${idx}" value="${q.opsiB}" placeholder="Opsi B (misal: 1/2)" class="p-2 border rounded-lg" />
+            <input id="q-optA-${idx}" value="${q.opsiA}" placeholder="Opsi A" class="p-2 border rounded-lg" />
+            <input id="q-optB-${idx}" value="${q.opsiB}" placeholder="Opsi B" class="p-2 border rounded-lg" />
             <input id="q-optC-${idx}" value="${q.opsiC}" placeholder="Opsi C" class="p-2 border rounded-lg" />
             <input id="q-optD-${idx}" value="${q.opsiD}" placeholder="Opsi D" class="p-2 border rounded-lg" />
           </div>
@@ -1404,7 +1568,66 @@ ${gameLink}
           </div>
         </div>
       `).join('');
+    }
+
+    async function openQuestionEditor() {
+      const curMapel = APP_STATE.selectedMapel;
+      const curMateri = APP_STATE.selectedMateri;
+
+      populateMapelDropdown('modal-mapel-select', curMapel);
+      populateMateriDropdown('modal-mapel-select', 'modal-materi-select', curMateri);
+
       document.getElementById('question-modal').classList.remove('hidden');
+      renderEditorQuestions(curMapel, curMateri);
+
+      // Sinkronkan dengan Bank_Soal Spreadsheet jika online
+      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith('http')) {
+        const resp = await callGAS({ action: 'get_questions', mapel: curMapel, materi: curMateri });
+        if (resp && resp.questions && resp.questions.length >= 5) {
+          REPOSITORY_SOAL[curMapel][curMateri] = resp.questions;
+          renderEditorQuestions(curMapel, curMateri);
+        }
+      }
+    }
+
+    function onModalMapelChange() {
+      const mapel = document.getElementById('modal-mapel-select').value;
+      populateMateriDropdown('modal-mapel-select', 'modal-materi-select');
+      const materi = document.getElementById('modal-materi-select').value;
+      renderEditorQuestions(mapel, materi);
+    }
+
+    async function onModalMateriChange() {
+      const mapel = document.getElementById('modal-mapel-select').value;
+      const materi = document.getElementById('modal-materi-select').value;
+      renderEditorQuestions(mapel, materi);
+
+      if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith('http')) {
+        const resp = await callGAS({ action: 'get_questions', mapel, materi });
+        if (resp && resp.questions && resp.questions.length >= 5) {
+          REPOSITORY_SOAL[mapel][materi] = resp.questions;
+          renderEditorQuestions(mapel, materi);
+        }
+      }
+    }
+
+    async function addNewMateriFromModal() {
+      const mapel = document.getElementById('modal-mapel-select').value;
+      const name = prompt(`Masukkan nama materi baru untuk mata pelajaran ${mapel}:`);
+      if (name && name.trim()) {
+        const clean = name.trim();
+        if (!REPOSITORY_SOAL[mapel][clean]) {
+          REPOSITORY_SOAL[mapel][clean] = [
+            { no: 1, pertanyaan: `Soal 1 (${clean})...`, opsiA: "A", opsiB: "B", opsiC: "C", opsiD: "D", kunci: "A", pembahasan: "" },
+            { no: 2, pertanyaan: `Soal 2 (${clean})...`, opsiA: "A", opsiB: "B", opsiC: "C", opsiD: "D", kunci: "B", pembahasan: "" },
+            { no: 3, pertanyaan: `Soal 3 (${clean})...`, opsiA: "A", opsiB: "B", opsiC: "C", opsiD: "D", kunci: "C", pembahasan: "" },
+            { no: 4, pertanyaan: `Soal 4 (${clean})...`, opsiA: "A", opsiB: "B", opsiC: "C", opsiD: "D", kunci: "D", pembahasan: "" },
+            { no: 5, pertanyaan: `Soal 5 (${clean})...`, opsiA: "A", opsiB: "B", opsiC: "C", opsiD: "D", kunci: "A", pembahasan: "" }
+          ];
+        }
+        populateMateriDropdown('modal-mapel-select', 'modal-materi-select', clean);
+        renderEditorQuestions(mapel, clean);
+      }
     }
 
     function closeQuestionEditor() {
@@ -1412,7 +1635,10 @@ ${gameLink}
     }
 
     async function saveQuestionChanges() {
-      BANK_SOAL = BANK_SOAL.map((q, idx) => ({
+      const mapel = document.getElementById('modal-mapel-select').value;
+      const materi = document.getElementById('modal-materi-select').value;
+
+      const updatedList = [0, 1, 2, 3, 4].map(idx => ({
         no: idx + 1,
         pertanyaan: document.getElementById(`q-text-${idx}`).value,
         opsiA: document.getElementById(`q-optA-${idx}`).value,
@@ -1423,10 +1649,26 @@ ${gameLink}
         pembahasan: document.getElementById(`q-exp-${idx}`).value
       }));
 
+      REPOSITORY_SOAL[mapel][materi] = updatedList;
+      APP_STATE.selectedMapel = mapel;
+      APP_STATE.selectedMateri = materi;
+      ACTIVE_QUESTIONS = JSON.parse(JSON.stringify(updatedList));
+
+      // Sinkronkan dropdown di form guru & header HUD guru
+      populateMapelDropdown('teacher-mapel', mapel);
+      populateMateriDropdown('teacher-mapel', 'teacher-materi', materi);
+      const hudLabel = document.getElementById('t-hud-mapel-materi');
+      if (hudLabel) hudLabel.textContent = `${mapel} • ${materi}`;
+
       closeQuestionEditor();
-      Swal.fire({ title: 'Menyimpan Soal ke Spreadsheet...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      await callGAS({ action: 'save_questions', questions_json: JSON.stringify(BANK_SOAL) });
-      Swal.fire('Tersimpan!', 'Bank soal berhasil diperbarui untuk sesi kelas ini.', 'success');
+      Swal.fire({ title: `Menyimpan Soal ${mapel} (${materi})...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      await callGAS({
+        action: 'save_questions',
+        mapel: mapel,
+        materi: materi,
+        questions_json: JSON.stringify(updatedList)
+      });
+      Swal.fire('Tersimpan!', `Bank soal ${mapel} — ${materi} berhasil disimpan terpisah di Spreadsheet!`, 'success');
     }
 
     // =========================================================================
