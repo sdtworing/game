@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Petualangan Pulau Edukasi 3D - Multi Mapel & Materi</title>
+  <title>Ekspedisi Pulau Penjelajah 3D - Multi Mapel & Materi</title>
   
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -90,14 +90,14 @@
   <div id="lobby-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-sky-900/55 via-slate-900/50 to-slate-950/75">
     <div class="glass-panel w-full max-w-2xl rounded-3xl shadow-2xl p-6 md:p-8 text-slate-800 max-h-[95vh] overflow-y-auto">
       <div class="text-center mb-6">
-        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 mb-2">
-          <i class="bi bi-globe-asia-australia"></i> DUNIA 3D REALISTIK • MULTI MATA PELAJARAN SD
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-2">
+          <i class="bi bi-compass-fill"></i> EKSPEDISI PETUALANGAN 3D • MULTI MATA PELAJARAN
         </span>
         <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Petualangan Pulau Edukasi 3D
+          Ekspedisi Pulau Penjelajah 3D
         </h1>
         <p class="text-sm text-slate-600 mt-1">
-          Pilih mata pelajaran & materi, taklukkan 5 Gerbang Kuis, dan bersaing secara live bersama teman sekelas!
+          Jelajahi 6 bioma pulau misterius, kumpulkan permata, dan pecahkan 5 Prasasti Kuis bersama teman sekelas!
         </p>
         <div id="connection-badge" class="mt-2 inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-md"></div>
       </div>
@@ -106,21 +106,21 @@
       <div id="role-selector" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <button onclick="showStudentForm()" class="group p-5 rounded-2xl border-2 border-blue-200 bg-blue-50/80 hover:bg-blue-600 hover:border-blue-600 transition-all text-left shadow-sm">
           <div class="w-12 h-12 rounded-xl bg-blue-600 text-white group-hover:bg-white group-hover:text-blue-600 flex items-center justify-center text-2xl mb-3 transition-colors">
-            <i class="bi bi-joystick"></i>
+            <i class="bi bi-compass"></i>
           </div>
-          <h2 class="text-lg font-bold text-slate-900 group-hover:text-white">Gabung Kelas (Siswa)</h2>
+          <h2 class="text-lg font-bold text-slate-900 group-hover:text-white">Gabung Ekspedisi (Siswa)</h2>
           <p class="text-xs text-slate-600 group-hover:text-blue-100 mt-1">
-            Masukkan kode kelas dari WA Guru, pilih warna seragam petualang, dan mulai bermain.
+            Masukkan kode kelas dari WA Guru, pilih warna penjelajah, dan mulai bertualang.
           </p>
         </button>
 
         <button onclick="showTeacherForm()" class="group p-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50/80 hover:bg-emerald-600 hover:border-emerald-600 transition-all text-left shadow-sm">
           <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white group-hover:bg-white group-hover:text-emerald-600 flex items-center justify-center text-2xl mb-3 transition-colors">
-            <i class="bi bi-display"></i>
+            <i class="bi bi-map"></i>
           </div>
           <h2 class="text-lg font-bold text-slate-900 group-hover:text-white">Masuk sebagai Guru</h2>
           <p class="text-xs text-slate-600 group-hover:text-emerald-100 mt-1">
-            Pilih Mata Pelajaran & Materi, atur Bank Soal per materi, share WA, & pantau nilai siswa.
+            Pilih Mata Pelajaran & Materi, atur Bank Soal, share WA, & pantau penjelajahan siswa.
           </p>
         </button>
       </div>
@@ -128,7 +128,7 @@
       <!-- FORM SISWA -->
       <div id="student-form" class="hidden space-y-4">
         <div class="flex items-center justify-between border-b pb-2">
-          <h3 class="font-bold text-blue-700 flex items-center gap-2"><i class="bi bi-person-badge"></i> Data Pemain Siswa</h3>
+          <h3 class="font-bold text-blue-700 flex items-center gap-2"><i class="bi bi-person-badge"></i> Data Penjelajah Siswa</h3>
           <button onclick="backToRoles()" class="text-xs text-slate-500 hover:text-slate-800"><i class="bi bi-arrow-left"></i> Kembali</button>
         </div>
 
@@ -160,9 +160,8 @@
           </div>
         </div>
 
-        <!-- Opsi Mapel/Materi saat Mode Simulasi Offline -->
         <div id="student-offline-topic" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-2">
-          <div class="font-bold text-amber-800"><i class="bi bi-book"></i> Pilih Mapel Latihan Mandiri (Jika Mode Offline):</div>
+          <div class="font-bold text-amber-800"><i class="bi bi-book"></i> Pilih Mapel Ekspedisi Mandiri (Jika Mode Offline):</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <select id="stu-offline-mapel" onchange="populateMateriDropdown('stu-offline-mapel', 'stu-offline-materi')" class="p-2 rounded-lg border border-amber-300 bg-white font-semibold text-slate-700"></select>
             <select id="stu-offline-materi" class="p-2 rounded-lg border border-amber-300 bg-white font-semibold text-slate-700"></select>
@@ -170,7 +169,7 @@
         </div>
 
         <button onclick="startStudentGame()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
-          <i class="bi bi-play-fill text-xl"></i> Masuk ke Pulau 3D Sekarang
+          <i class="bi bi-compass-fill text-xl"></i> Mulai Petualangan Penjelajahan
         </button>
       </div>
 
@@ -200,10 +199,9 @@
           </div>
         </div>
 
-        <!-- PILIHAN MATA PELAJARAN & MATERI -->
         <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3">
           <div class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
-            <i class="bi bi-journals"></i> Pilih Mata Pelajaran & Materi Pembelajaran:
+            <i class="bi bi-journals"></i> Pilih Mata Pelajaran & Materi Ekspedisi:
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
@@ -234,44 +232,64 @@
     </div>
   </div>
 
-  <!-- HUD SISWA (SAAT BERMAIN) -->
+  <!-- HUD SISWA (SAAT MENJELAJAH) -->
   <div id="student-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
     <div class="p-3 md:p-4 flex flex-wrap items-center justify-between gap-2">
+      <!-- Info Pemain & Lokasi Bioma -->
       <div class="glass-dark text-white px-4 py-2 rounded-2xl flex items-center gap-3 pointer-events-auto shadow-lg">
-        <div id="hud-avatar-dot" class="w-4 h-4 rounded-full border-2 border-white"></div>
+        <div id="hud-avatar-dot" class="w-4 h-4 rounded-full border-2 border-white shrink-0"></div>
         <div>
           <div class="text-[11px] text-amber-300 font-bold">
             <span id="hud-mapel-badge">Matematika</span> • <span id="hud-materi-badge" class="text-sky-300">Pecahan</span>
           </div>
           <div class="text-sm font-bold leading-tight">
-            <span id="hud-player-name">Siswa</span> <span class="text-xs font-normal text-slate-300">(Kode: <span id="hud-class-code" class="font-bold text-white"></span>)</span>
+            <span id="hud-player-name">Siswa</span> <span class="text-xs font-normal text-slate-300">(<span id="hud-class-code" class="font-bold text-white"></span>)</span>
+          </div>
+          <div class="text-[11px] text-emerald-300 flex items-center gap-1 mt-0.5">
+            <i class="bi bi-geo-alt-fill"></i> <span id="hud-biome-name">Kamp Pangkalan Ekspedisi</span>
           </div>
         </div>
       </div>
 
+      <!-- Kompas Penunjuk Prasasti Berikutnya -->
+      <div class="glass-dark text-white px-3.5 py-2 rounded-2xl flex items-center gap-2.5 shadow-lg">
+        <div id="compass-arrow" class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-300 transition-transform duration-150">
+          <i class="bi bi-navigation-fill text-base"></i>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-300">Target Misi</div>
+          <div id="hud-next-target" class="text-xs font-bold text-amber-300">Prasasti Pos 1 (24m)</div>
+        </div>
+      </div>
+
+      <!-- Statistik Skor, Permata, Pos, Waktu -->
       <div class="flex items-center gap-2 pointer-events-auto">
-        <div class="glass-dark text-white px-3.5 py-2 rounded-2xl text-center shadow-lg">
-          <div class="text-[10px] uppercase tracking-wider text-slate-300">Pos Kuis</div>
-          <div class="text-base font-extrabold text-sky-400"><span id="hud-checkpoint">0</span> / 5</div>
+        <div class="glass-dark text-white px-3 py-2 rounded-2xl text-center shadow-lg">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300">Permata</div>
+          <div class="text-sm md:text-base font-extrabold text-cyan-300"><i class="bi bi-gem"></i> <span id="hud-gems">0</span>/10</div>
         </div>
-        <div class="glass-dark text-white px-3.5 py-2 rounded-2xl text-center shadow-lg">
-          <div class="text-[10px] uppercase tracking-wider text-slate-300">Skor</div>
-          <div id="hud-score" class="text-base font-extrabold text-emerald-400">0</div>
+        <div class="glass-dark text-white px-3 py-2 rounded-2xl text-center shadow-lg">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300">Prasasti</div>
+          <div class="text-sm md:text-base font-extrabold text-sky-400"><span id="hud-checkpoint">0</span>/5</div>
         </div>
-        <div class="glass-dark text-white px-3.5 py-2 rounded-2xl text-center shadow-lg">
+        <div class="glass-dark text-white px-3 py-2 rounded-2xl text-center shadow-lg">
+          <div class="text-[10px] uppercase tracking-wider text-slate-300">Total Skor</div>
+          <div id="hud-score" class="text-sm md:text-base font-extrabold text-emerald-400">0</div>
+        </div>
+        <div class="glass-dark text-white px-3 py-2 rounded-2xl text-center shadow-lg">
           <div class="text-[10px] uppercase tracking-wider text-slate-300">Waktu</div>
-          <div id="hud-timer" class="text-base font-mono font-bold text-amber-300">00:00</div>
+          <div id="hud-timer" class="text-sm md:text-base font-mono font-bold text-amber-300">00:00</div>
         </div>
       </div>
     </div>
 
     <div class="px-4 flex justify-between items-start">
       <div class="glass-dark text-white/95 text-xs px-3.5 py-2 rounded-xl hidden lg:block shadow">
-        <i class="bi bi-keyboard"></i> <b>WASD / Panah</b>: Berlari &nbsp;|&nbsp; <b>Spasi</b>: Lompat &nbsp;|&nbsp; Masuki <b>Gerbang Emas</b> untuk Kuis!
+        <i class="bi bi-compass"></i> <b>WASD / Panah</b>: Jelajahi Pulau &nbsp;|&nbsp; <b>Spasi</b>: Lompat &nbsp;|&nbsp; Kumpulkan <b>Permata</b> & temukan <b>5 Prasasti Kuno</b>!
       </div>
       <div class="glass-dark text-white px-3.5 py-2.5 rounded-xl text-xs max-w-[210px] pointer-events-auto ml-auto shadow">
         <div class="font-bold text-sky-300 mb-1 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Teman Sekelas (<span id="online-count">1</span>)
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Tim Penjelajah (<span id="online-count">1</span>)
         </div>
         <ul id="online-peers-list" class="space-y-0.5 text-[11px] text-slate-200 max-h-24 overflow-y-auto"></ul>
       </div>
@@ -293,7 +311,7 @@
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-bold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Pantau Live</span>
+            <span class="text-xs font-bold uppercase text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">Pantau Ekspedisi</span>
             <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded" id="t-hud-mapel-materi">Matematika - Pecahan</span>
             <span class="text-xs text-slate-500" id="t-hud-teacher">Pak Guru</span>
           </div>
@@ -327,7 +345,7 @@
     <div class="glass-panel rounded-2xl p-4 shadow-2xl pointer-events-auto w-full max-w-4xl mx-auto max-h-[44vh] flex flex-col">
       <div class="flex items-center justify-between mb-2">
         <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-          <i class="bi bi-people-fill text-blue-600"></i> Siswa Aktif Bergabung (<span id="t-student-count">0</span> Siswa)
+          <i class="bi bi-people-fill text-blue-600"></i> Penjelajah Aktif Bergabung (<span id="t-student-count">0</span> Siswa)
         </h3>
         <span class="text-[11px] text-slate-500"><i class="bi bi-arrow-repeat animate-spin inline-block"></i> Pembaruan otomatis setiap 2.5 detik</span>
       </div>
@@ -337,8 +355,8 @@
             <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
               <th class="py-2 px-3 rounded-tl-lg">Absen</th>
               <th class="py-2 px-3">Nama Siswa</th>
-              <th class="py-2 px-3">Status Aktivitas</th>
-              <th class="py-2 px-3 text-center">Progres Pos</th>
+              <th class="py-2 px-3">Lokasi / Status</th>
+              <th class="py-2 px-3 text-center">Prasasti</th>
               <th class="py-2 px-3 text-center">Skor</th>
               <th class="py-2 px-3 rounded-tr-lg text-right">Aksi Kamera</th>
             </tr>
@@ -346,7 +364,7 @@
           <tbody id="t-students-tbody" class="divide-y divide-slate-200 text-slate-800">
             <tr>
               <td colspan="6" class="py-6 text-center text-slate-400">
-                Belum ada siswa bergabung. Klik tombol hijau <b>"Kirim ke WA"</b> untuk membagikan link & kode kelas!
+                Belum ada siswa bergabung. Klik tombol hijau <b>"Kirim ke WA"</b> untuk membagikan link & kode ekspedisi!
               </td>
             </tr>
           </tbody>
@@ -368,7 +386,6 @@
         </button>
       </div>
 
-      <!-- Bar Filter Mapel & Materi di dalam Modal -->
       <div class="p-3.5 bg-emerald-50 border-b border-emerald-200 flex flex-wrap items-center gap-2">
         <span class="text-xs font-bold text-emerald-800"><i class="bi bi-funnel-fill"></i> Pilih Bank Soal:</span>
         <select id="modal-mapel-select" onchange="onModalMapelChange()" class="px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs font-bold text-slate-800"></select>
@@ -475,10 +492,12 @@
       selectedMapel: 'Matematika',
       selectedMateri: 'Pecahan & Desimal',
       score: 0,
+      gemsCollected: 0,
       correctCount: 0,
       wrongCount: 0,
       currentCheckpoint: 0,
-      statusText: 'Sedang Bermain',
+      currentBiome: 'Kamp Pangkalan',
+      statusText: 'Menjelajah (Kamp Pangkalan)',
       isQuizOpen: false,
       isFinished: false,
       startTime: 0,
@@ -580,13 +599,13 @@
     });
 
     // =========================================================================
-    // 2. ENGINE 3D REALISTIK (THREE.JS: PBR, SHADOWS, SKYBOX, PULAU & GERBANG)
+    // 2. ENGINE 3D PETUALANGAN PENJELAJAHAN (6 BIOMA UNIK, PERMATA & PRASASTI)
     // =========================================================================
     const canvas = document.getElementById('game-canvas');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xbae6fd, 0.0062);
+    scene.fog = new THREE.FogExp2(0xbae6fd, 0.0055);
 
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 500);
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 550);
     camera.position.set(0, 14, 24);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -597,6 +616,7 @@
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
 
+    // Langit Atmosferis & Matahari
     const skyCanvas = document.createElement('canvas');
     skyCanvas.width = 32; skyCanvas.height = 512;
     const skyCtx = skyCanvas.getContext('2d');
@@ -610,30 +630,30 @@
     skyCtx.fillRect(0, 0, 32, 512);
     const skyTex = new THREE.CanvasTexture(skyCanvas);
     const skyDome = new THREE.Mesh(
-      new THREE.SphereGeometry(280, 32, 32),
+      new THREE.SphereGeometry(320, 32, 32),
       new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false })
     );
     scene.add(skyDome);
 
     const sunSphere = new THREE.Mesh(
-      new THREE.SphereGeometry(9, 24, 24),
+      new THREE.SphereGeometry(10, 24, 24),
       new THREE.MeshBasicMaterial({ color: 0xfef08a })
     );
-    sunSphere.position.set(65, 85, -130);
+    sunSphere.position.set(70, 90, -150);
     scene.add(sunSphere);
 
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e3a8a, 0.8);
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e3a8a, 0.85);
     hemiLight.position.set(0, 60, 0);
     scene.add(hemiLight);
 
     const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.55);
-    dirLight.position.set(55, 80, -40);
+    dirLight.position.set(60, 85, -45);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 2048;
     dirLight.shadow.mapSize.height = 2048;
     dirLight.shadow.camera.near = 10;
-    dirLight.shadow.camera.far = 240;
-    const d = 85;
+    dirLight.shadow.camera.far = 260;
+    const d = 100;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
@@ -641,92 +661,39 @@
     dirLight.shadow.bias = -0.0004;
     scene.add(dirLight);
 
-    function createGrassPBR() {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#2e7d32';
-      ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 9000; i++) {
-        ctx.fillStyle = ['#1b5e20', '#388e3c', '#4caf50', '#66bb6a', '#81c784'][i % 5];
-        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 5);
-      }
-      for (let f = 0; f < 140; f++) {
-        ctx.fillStyle = f % 2 === 0 ? '#fef08a' : '#ffffff';
-        ctx.beginPath();
-        ctx.arc(Math.random() * 512, Math.random() * 512, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(4, 4);
-      return tex;
-    }
-
-    function createRockPBR() {
-      const c = document.createElement('canvas');
-      c.width = 512; c.height = 512;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#5d4037';
-      ctx.fillRect(0, 0, 512, 512);
-      for (let y = 0; y < 512; y += 8) {
-        ctx.fillStyle = ['#4e342e', '#6d4c41', '#795548', '#3e2723'][Math.floor(Math.random() * 4)];
-        ctx.fillRect(0, y, 512, 8);
-      }
-      for (let i = 0; i < 5000; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.12)';
-        ctx.fillRect(Math.random() * 512, Math.random() * 512, 4, 4);
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(3, 2);
-      return tex;
-    }
-
-    function createWoodPBR() {
+    // Tekstur Prosedural PBR
+    function createNoiseTexture(baseColor, speckColors, repeat = 4) {
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#8d5524';
+      ctx.fillStyle = baseColor;
       ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 600; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(62,39,35,0.25)' : 'rgba(215,168,110,0.2)';
-        ctx.fillRect(0, Math.random() * 256, 256, 2);
+      for (let i = 0; i < 4000; i++) {
+        ctx.fillStyle = speckColors[i % speckColors.length];
+        ctx.fillRect(Math.random() * 256, Math.random() * 256, 3, 4);
       }
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeat, repeat);
       return tex;
     }
 
-    function createWaterNormal() {
-      const c = document.createElement('canvas');
-      c.width = 256; c.height = 256;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#0284c7';
-      ctx.fillRect(0, 0, 256, 256);
-      for (let i = 0; i < 1200; i++) {
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(186,230,253,0.18)' : 'rgba(3,105,161,0.25)';
-        ctx.beginPath();
-        ctx.ellipse(Math.random() * 256, Math.random() * 256, 14, 3, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(28, 28);
-      return tex;
-    }
+    const grassTex = createNoiseTexture('#2e7d32', ['#1b5e20', '#4caf50', '#81c784'], 4);
+    const sandTex = createNoiseTexture('#eab308', ['#ca8a04', '#fde047', '#fef08a'], 4);
+    const snowTex = createNoiseTexture('#f8fafc', ['#e2e8f0', '#cbd5e1', '#ffffff'], 4);
+    const lavaRockTex = createNoiseTexture('#1e293b', ['#0f172a', '#ef4444', '#f97316'], 4);
+    const rockTex = createNoiseTexture('#5d4037', ['#3e2723', '#795548', '#4e342e'], 3);
+    const woodTex = createNoiseTexture('#8d5524', ['#5c3317', '#b57c4a'], 2);
+    const waterTex = createNoiseTexture('#0284c7', ['#38bdf8', '#0369a1', '#bae6fd'], 30);
 
-    const grassTex = createGrassPBR();
-    const rockTex = createRockPBR();
-    const woodTex = createWoodPBR();
-    const waterTex = createWaterNormal();
-
-    const waterGeo = new THREE.PlaneGeometry(650, 650, 64, 64);
-    const waterMat = new THREE.MeshStandardMaterial({
-      map: waterTex, bumpMap: waterTex, bumpScale: 0.18,
-      color: 0x0ea5e9, roughness: 0.14, metalness: 0.72
-    });
-    const water = new THREE.Mesh(waterGeo, waterMat);
+    // Lautan Tropis Dinamis
+    const water = new THREE.Mesh(
+      new THREE.PlaneGeometry(750, 750, 64, 64),
+      new THREE.MeshStandardMaterial({
+        map: waterTex, bumpMap: waterTex, bumpScale: 0.18,
+        color: 0x0ea5e9, roughness: 0.14, metalness: 0.72
+      })
+    );
     water.rotation.x = -Math.PI / 2;
     water.position.y = -4.2;
     water.receiveShadow = true;
@@ -734,17 +701,30 @@
 
     const platforms = [];
     const gateObjects = [];
+    const gemObjects = [];
     const clouds = [];
     const particles = [];
 
-    function createRealisticIsland(x, z, radiusTop, radiusBottom, height) {
+    // Definisi 6 Pulau Bioma Petualangan
+    const islandCoords = [
+      { x: 0, z: 0, r: 10.5, name: "Kamp Pangkalan Ekspedisi", biome: "tropical" },
+      { x: 0, z: -26, r: 9.8, name: "Hutan Rimba Purba", biome: "jungle" },
+      { x: 26, z: -45, r: 9.8, name: "Lembah Kristal Biru", biome: "crystal" },
+      { x: 0, z: -65, r: 9.8, name: "Reruntuhan Candi Gurun", biome: "desert" },
+      { x: -26, z: -85, r: 9.8, name: "Puncak Lereng Salju", biome: "snow" },
+      { x: 0, z: -108, r: 12.0, name: "Kawah Emas Nusantara", biome: "volcano" }
+    ];
+
+    function createBiomeIsland(isl, idx) {
       const group = new THREE.Group();
-      const rockGeo = new THREE.CylinderGeometry(radiusTop * 0.96, radiusBottom, height, 24, 4);
+      const { x, z, r, biome } = isl;
+      const height = 6.5;
+
+      // Tebing Karang Bawah
+      const rockGeo = new THREE.CylinderGeometry(r * 0.96, r * 0.48, height, 24, 4);
       const posAttr = rockGeo.attributes.position;
       for (let i = 0; i < posAttr.count; i++) {
-        const vx = posAttr.getX(i);
-        const vy = posAttr.getY(i);
-        const vz = posAttr.getZ(i);
+        const vx = posAttr.getX(i), vy = posAttr.getY(i), vz = posAttr.getZ(i);
         if (vy < height * 0.4) {
           const noise = Math.sin(vx * 0.8 + vz * 0.7) * 0.55;
           posAttr.setX(i, vx + noise);
@@ -752,49 +732,157 @@
         }
       }
       rockGeo.computeVertexNormals();
-      const rockMat = new THREE.MeshStandardMaterial({
-        map: rockTex, bumpMap: rockTex, bumpScale: 0.25, roughness: 0.92, metalness: 0.05
-      });
-      const rock = new THREE.Mesh(rockGeo, rockMat);
+      const cliffTex = biome === 'volcano' ? lavaRockTex : rockTex;
+      const rock = new THREE.Mesh(rockGeo, new THREE.MeshStandardMaterial({ map: cliffTex, bumpMap: cliffTex, bumpScale: 0.25, roughness: 0.9 }));
       rock.position.y = -height / 2;
       rock.receiveShadow = true;
       rock.castShadow = true;
       group.add(rock);
 
-      const sand = new THREE.Mesh(
-        new THREE.CylinderGeometry(radiusTop * 1.02, radiusTop * 0.98, 0.35, 28),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.85 })
+      // Lapisan Permukaan Sesuai Bioma
+      let topTex = grassTex;
+      let rimColor = 0xfde68a;
+      if (biome === 'desert') { topTex = sandTex; rimColor = 0xd97706; }
+      else if (biome === 'snow') { topTex = snowTex; rimColor = 0x94a3b8; }
+      else if (biome === 'volcano') { topTex = lavaRockTex; rimColor = 0xf97316; }
+      else if (biome === 'crystal') { topTex = grassTex; rimColor = 0x38bdf8; }
+
+      const rim = new THREE.Mesh(
+        new THREE.CylinderGeometry(r * 1.02, r * 0.98, 0.35, 28),
+        new THREE.MeshStandardMaterial({ color: rimColor, roughness: 0.85 })
       );
-      sand.position.y = 0.08;
-      sand.receiveShadow = true;
-      group.add(sand);
+      rim.position.y = 0.08;
+      rim.receiveShadow = true;
+      group.add(rim);
 
       const top = new THREE.Mesh(
-        new THREE.CylinderGeometry(radiusTop * 0.96, radiusTop, 0.45, 28),
-        new THREE.MeshStandardMaterial({ map: grassTex, bumpMap: grassTex, bumpScale: 0.08, roughness: 0.78 })
+        new THREE.CylinderGeometry(r * 0.96, r, 0.45, 28),
+        new THREE.MeshStandardMaterial({ map: topTex, bumpMap: topTex, bumpScale: 0.08, roughness: 0.75 })
       );
       top.position.y = 0.28;
       top.receiveShadow = true;
       group.add(top);
 
-      for (let r = 0; r < 4; r++) {
-        const ang = (r / 4) * Math.PI * 2 + 0.5;
-        const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 + (r % 2) * 0.3, 1), rockMat);
-        stone.position.set(Math.cos(ang) * (radiusTop * 0.82), 0.55, Math.sin(ang) * (radiusTop * 0.82));
-        stone.castShadow = true;
-        stone.receiveShadow = true;
-        group.add(stone);
-      }
+      // Dekorasi Khas Tiap Bioma
+      populateBiomeProps(group, biome, r);
 
       group.position.set(x, 0, z);
       scene.add(group);
-      platforms.push({ type: 'circle', x, z, r: radiusTop, topY: 0.5 });
-      return group;
+      platforms.push({ type: 'circle', x, z, r, topY: 0.5, name: isl.name });
+    }
+
+    function populateBiomeProps(group, biome, r) {
+      const positions = [
+        { x: -r * 0.65, z: 2.2 }, { x: r * 0.65, z: -2.0 },
+        { x: -r * 0.52, z: -4.2 }, { x: r * 0.55, z: 3.5 }
+      ];
+
+      positions.forEach((p, i) => {
+        if (biome === 'tropical' || biome === 'jungle') {
+          const tree = createTreeMesh(biome === 'jungle' ? 1.25 : 0.95);
+          tree.position.set(p.x, 0.48, p.z);
+          group.add(tree);
+        } else if (biome === 'crystal') {
+          const crystalMat = new THREE.MeshStandardMaterial({
+            color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, roughness: 0.15, metalness: 0.3
+          });
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.65, 2.8 + (i % 2), 6), crystalMat);
+          spike.position.set(p.x, 1.6, p.z);
+          spike.rotation.z = (i % 2 === 0 ? 0.2 : -0.2);
+          spike.castShadow = true;
+          group.add(spike);
+        } else if (biome === 'desert') {
+          // Pilar Candi Kuno & Kaktus
+          if (i % 2 === 0) {
+            const pillar = new THREE.Mesh(
+              new THREE.BoxGeometry(0.9, 2.6, 0.9),
+              new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.9 })
+            );
+            pillar.position.set(p.x, 1.7, p.z);
+            pillar.castShadow = true;
+            group.add(pillar);
+          } else {
+            const cactus = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.28, 0.32, 2.2, 8),
+              new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 })
+            );
+            cactus.position.set(p.x, 1.5, p.z);
+            cactus.castShadow = true;
+            group.add(cactus);
+          }
+        } else if (biome === 'snow') {
+          const pine = createPineSnowTree(1.0 + (i % 2) * 0.25);
+          pine.position.set(p.x, 0.48, p.z);
+          group.add(pine);
+        } else if (biome === 'volcano') {
+          const lavaSpire = new THREE.Mesh(
+            new THREE.ConeGeometry(0.85, 2.4, 7),
+            new THREE.MeshStandardMaterial({ map: lavaRockTex, emissive: 0xdc2626, emissiveIntensity: 0.35 })
+          );
+          lavaSpire.position.set(p.x, 1.5, p.z);
+          lavaSpire.castShadow = true;
+          group.add(lavaSpire);
+        }
+      });
+
+      // Tambah Peti Harta Karun Hias di pinggir pulau
+      const chest = new THREE.Group();
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 0.75), new THREE.MeshStandardMaterial({ map: woodTex }));
+      box.position.y = 0.35; box.castShadow = true;
+      const band = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.16, 0.79), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.8, roughness: 0.2 }));
+      band.position.y = 0.52;
+      chest.add(box, band);
+      chest.position.set(-r * 0.58, 0.48, 0);
+      chest.rotation.y = 0.6;
+      group.add(chest);
+    }
+
+    function createTreeMesh(scale = 1) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22 * scale, 0.42 * scale, 2.5 * scale, 10),
+        new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.9 })
+      );
+      trunk.position.y = 1.25 * scale; trunk.castShadow = true;
+      tree.add(trunk);
+
+      const foliageColors = [0x15803d, 0x16a34a, 0x22c55e];
+      [
+        { x: 0, y: 3.1, z: 0, r: 1.55 },
+        { x: -0.75, y: 2.6, z: 0.4, r: 1.15 },
+        { x: 0.75, y: 2.65, z: -0.35, r: 1.2 },
+        { x: 0, y: 3.9, z: 0, r: 1.05 }
+      ].forEach((sp, i) => {
+        const leaf = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(sp.r * scale, 1),
+          new THREE.MeshStandardMaterial({ color: foliageColors[i % 3], roughness: 0.72 })
+        );
+        leaf.position.set(sp.x * scale, sp.y * scale, sp.z * scale);
+        leaf.castShadow = true;
+        tree.add(leaf);
+      });
+      return tree;
+    }
+
+    function createPineSnowTree(scale = 1) {
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2 * scale, 0.35 * scale, 2.0 * scale, 8), new THREE.MeshStandardMaterial({ map: woodTex }));
+      trunk.position.y = 1.0 * scale; trunk.castShadow = true;
+      tree.add(trunk);
+
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 });
+      const greenMat = new THREE.MeshStandardMaterial({ color: 0x065f46, roughness: 0.8 });
+      [1.8, 2.7, 3.5].forEach((yPos, idx) => {
+        const rad = (1.5 - idx * 0.32) * scale;
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(rad, 1.5 * scale, 9), idx === 2 ? snowMat : greenMat);
+        cone.position.y = yPos * scale; cone.castShadow = true;
+        tree.add(cone);
+      });
+      return tree;
     }
 
     function createRealisticBridge(x1, z1, x2, z2, width = 3.8) {
-      const dx = x2 - x1;
-      const dz = z2 - z1;
+      const dx = x2 - x1, dz = z2 - z1;
       const len = Math.hypot(dx, dz);
       const angle = Math.atan2(dx, dz);
 
@@ -807,146 +895,116 @@
       for (let i = 0; i < plankCount; i++) {
         const zPos = -len / 2 + (i + 0.5) * (len / plankCount);
         const plank = new THREE.Mesh(new THREE.BoxGeometry(width, 0.22, 0.62), woodMat);
-        plank.position.set(0, 0, zPos);
-        plank.castShadow = true;
-        plank.receiveShadow = true;
+        plank.position.set(0, 0, zPos); plank.castShadow = true; plank.receiveShadow = true;
         bridgeGroup.add(plank);
       }
 
       [-width / 2 + 0.2, width / 2 - 0.2].forEach(offset => {
         const beam = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, len), woodMat);
-        beam.position.set(offset, -0.15, 0);
-        beam.castShadow = true;
+        beam.position.set(offset, -0.15, 0); beam.castShadow = true;
         bridgeGroup.add(beam);
 
         const railTop = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, len, 8), woodMat);
-        railTop.rotation.x = Math.PI / 2;
-        railTop.position.set(offset, 0.95, 0);
-        railTop.castShadow = true;
+        railTop.rotation.x = Math.PI / 2; railTop.position.set(offset, 0.95, 0); railTop.castShadow = true;
         bridgeGroup.add(railTop);
 
         for (let p = 0; p <= 5; p++) {
           const pz = -len / 2 + (p / 5) * len;
           const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.15, 0.2), woodMat);
-          post.position.set(offset, 0.5, pz);
-          post.castShadow = true;
+          post.position.set(offset, 0.5, pz); post.castShadow = true;
           bridgeGroup.add(post);
         }
       });
 
       scene.add(bridgeGroup);
-      platforms.push({ type: 'bridge', x1, z1, x2, z2, halfW: width / 2 + 0.4, topY: 0.48 });
+      platforms.push({ type: 'bridge', x1, z1, x2, z2, halfW: width / 2 + 0.4, topY: 0.48, name: "Jembatan Kayu Penjelajah" });
     }
 
-    function createRealisticTree(x, z, scale = 1) {
-      const tree = new THREE.Group();
-      const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.22 * scale, 0.42 * scale, 2.5 * scale, 10),
-        new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.9 })
+    // Permata Penjelajah (Collectible Gems) di Pulau & Jembatan
+    function spawnExplorerGem(x, z) {
+      const gem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.55, 0),
+        new THREE.MeshStandardMaterial({
+          color: 0x22d3ee, emissive: 0x0891b2, emissiveIntensity: 0.7,
+          metalness: 0.4, roughness: 0.1
+        })
       );
-      trunk.position.y = 1.25 * scale;
-      trunk.castShadow = true;
-      trunk.receiveShadow = true;
-      tree.add(trunk);
-
-      const foliageColors = [0x15803d, 0x16a34a, 0x22c55e];
-      const spheres = [
-        { x: 0, y: 3.1, z: 0, r: 1.55 },
-        { x: -0.75, y: 2.6, z: 0.4, r: 1.15 },
-        { x: 0.75, y: 2.65, z: -0.35, r: 1.2 },
-        { x: 0, y: 3.9, z: 0, r: 1.05 }
-      ];
-      spheres.forEach((sp, i) => {
-        const leaf = new THREE.Mesh(
-          new THREE.IcosahedronGeometry(sp.r * scale, 1),
-          new THREE.MeshStandardMaterial({ color: foliageColors[i % 3], bumpMap: grassTex, bumpScale: 0.05, roughness: 0.72 })
-        );
-        leaf.position.set(sp.x * scale, sp.y * scale, sp.z * scale);
-        leaf.castShadow = true;
-        leaf.receiveShadow = true;
-        tree.add(leaf);
-      });
-
-      tree.position.set(x, 0.48, z);
-      scene.add(tree);
+      gem.position.set(x, 1.5, z);
+      gem.castShadow = true;
+      scene.add(gem);
+      gemObjects.push({ mesh: gem, x, z, collected: false });
     }
 
-    const islandCoords = [
-      { x: 0, z: 0, r: 9.5 },
-      { x: 0, z: -23, r: 8.8 },
-      { x: 23, z: -40, r: 8.8 },
-      { x: 0, z: -58, r: 8.8 },
-      { x: -23, z: -76, r: 8.8 },
-      { x: 0, z: -96, r: 11 }
-    ];
-
-    islandCoords.forEach((isl, idx) => {
-      createRealisticIsland(isl.x, isl.z, isl.r, isl.r * 0.48, 6.2);
-      createRealisticTree(isl.x - isl.r * 0.62, isl.z + 1.8, 0.95 + (idx % 2) * 0.2);
-      createRealisticTree(isl.x + isl.r * 0.64, isl.z - 1.6, 1.05);
-      if (idx > 0) {
-        createRealisticBridge(islandCoords[idx - 1].x, islandCoords[idx - 1].z, isl.x, isl.z);
-        createQuizGate(idx, isl.x, isl.z);
-      }
-    });
-
-    function createQuizGate(gateNumber, x, z) {
-      const gateGroup = new THREE.Group();
+    // Prasasti Kuis Kuno di Setiap Pos
+    function createAncientShrine(gateNumber, x, z) {
+      const shrineGroup = new THREE.Group();
       const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.75, roughness: 0.22 });
-      const stoneBaseMat = new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.85 });
+      const stoneMat = new THREE.MeshStandardMaterial({ map: rockTex, roughness: 0.85 });
 
-      [-2.4, 2.4].forEach(px => {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.7, 1.1), stoneBaseMat);
-        base.position.set(px, 0.35, 0);
-        base.castShadow = true;
-        gateGroup.add(base);
+      // Altar Batu Bertingkat
+      const step1 = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.5, 0.35, 8), stoneMat);
+      step1.position.y = 0.18; step1.receiveShadow = true;
+      shrineGroup.add(step1);
 
-        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 4.4, 12), goldMat);
-        pillar.position.set(px, 2.7, 0);
-        pillar.castShadow = true;
-        gateGroup.add(pillar);
+      [-2.3, 2.3].forEach(px => {
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 4.4, 12), goldMat);
+        pillar.position.set(px, 2.4, 0); pillar.castShadow = true;
+        shrineGroup.add(pillar);
       });
 
-      const topArch = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.85, 1.0), goldMat);
-      topArch.position.set(0, 5.1, 0);
-      topArch.castShadow = true;
-      gateGroup.add(topArch);
+      const topArch = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.8, 1.0), goldMat);
+      topArch.position.set(0, 4.8, 0); topArch.castShadow = true;
+      shrineGroup.add(topArch);
 
       const portalMat = new THREE.MeshStandardMaterial({
         color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.9,
         transparent: true, opacity: 0.62, side: THREE.DoubleSide
       });
-      const portal = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 4.2), portalMat);
-      portal.position.set(0, 2.6, 0);
-      gateGroup.add(portal);
+      const portal = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 4.1), portalMat);
+      portal.position.set(0, 2.4, 0);
+      shrineGroup.add(portal);
 
       const crystal = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.9, 0),
-        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xeab308, emissiveIntensity: 0.75, metalness: 0.3, roughness: 0.1 })
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xeab308, emissiveIntensity: 0.75 })
       );
-      crystal.position.set(0, 6.5, 0);
-      gateGroup.add(crystal);
+      crystal.position.set(0, 6.2, 0);
+      shrineGroup.add(crystal);
 
-      const label = createTextSprite(`POS ${gateNumber}`, 'rgba(30,58,138,0.9)', '#fef08a');
-      label.position.set(0, 7.9, 0);
-      gateGroup.add(label);
+      const label = createTextSprite(`PRASASTI ${gateNumber}`, 'rgba(30,58,138,0.9)', '#fef08a');
+      label.position.set(0, 7.6, 0);
+      shrineGroup.add(label);
 
-      gateGroup.position.set(x, 0.45, z);
-      scene.add(gateGroup);
+      shrineGroup.position.set(x, 0.45, z);
+      scene.add(shrineGroup);
 
-      gateObjects.push({ gateNumber, x, z, group: gateGroup, portal, crystal, portalMat, solved: false });
+      gateObjects.push({ gateNumber, x, z, group: shrineGroup, portal, crystal, portalMat, solved: false });
     }
 
+    // Bangun Dunia Petualangan (6 Pulau + 5 Jembatan + 5 Prasasti + 10 Permata)
+    islandCoords.forEach((isl, idx) => {
+      createBiomeIsland(isl, idx);
+      if (idx > 0) {
+        const prev = islandCoords[idx - 1];
+        createRealisticBridge(prev.x, prev.z, isl.x, isl.z);
+        createAncientShrine(idx, isl.x, isl.z);
+        // Letakkan 1 Permata di tengah jembatan & 1 Permata di sisi pulau
+        spawnExplorerGem((prev.x + isl.x) / 2, (prev.z + isl.z) / 2);
+        spawnExplorerGem(isl.x + (idx % 2 === 0 ? 4.5 : -4.5), isl.z + 3.5);
+      }
+    });
+
+    // Awan 3D Lembut
     for (let i = 0; i < 18; i++) {
       const cloud = new THREE.Group();
-      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
       for (let j = 0; j < 4; j++) {
         const puff = new THREE.Mesh(new THREE.SphereGeometry(2.2 + Math.random() * 1.4, 12, 12), cloudMat);
         puff.position.set(j * 2.1 - 3, Math.random() * 0.5, Math.random() * 1.2);
         puff.scale.y = 0.65;
         cloud.add(puff);
       }
-      cloud.position.set((Math.random() - 0.5) * 160, 26 + Math.random() * 14, -Math.random() * 130 + 15);
+      cloud.position.set((Math.random() - 0.5) * 160, 26 + Math.random() * 14, -Math.random() * 140 + 15);
       scene.add(cloud);
       clouds.push(cloud);
     }
@@ -984,54 +1042,36 @@
       const packMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.8 });
 
       const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, 0.65, 10), pantsMat);
-      leftLeg.position.set(-0.2, 0.35, 0);
-      leftLeg.castShadow = true;
-      group.add(leftLeg);
-
+      leftLeg.position.set(-0.2, 0.35, 0); leftLeg.castShadow = true;
       const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, 0.65, 10), pantsMat);
-      rightLeg.position.set(0.2, 0.35, 0);
-      rightLeg.castShadow = true;
-      group.add(rightLeg);
+      rightLeg.position.set(0.2, 0.35, 0); rightLeg.castShadow = true;
 
       const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.44, 0.95, 14), shirtMat);
-      torso.position.y = 1.1;
-      torso.castShadow = true;
-      group.add(torso);
+      torso.position.y = 1.1; torso.castShadow = true;
 
       const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.62, 0.28), packMat);
-      backpack.position.set(0, 1.12, -0.38);
-      backpack.castShadow = true;
-      group.add(backpack);
+      backpack.position.set(0, 1.12, -0.38); backpack.castShadow = true;
 
       const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.68, 10), shirtMat);
-      leftArm.position.set(-0.52, 1.12, 0);
-      leftArm.castShadow = true;
-      group.add(leftArm);
-
+      leftArm.position.set(-0.52, 1.12, 0); leftArm.castShadow = true;
       const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.68, 10), shirtMat);
-      rightArm.position.set(0.52, 1.12, 0);
-      rightArm.castShadow = true;
-      group.add(rightArm);
+      rightArm.position.set(0.52, 1.12, 0); rightArm.castShadow = true;
 
       const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 18), skinMat);
-      head.position.y = 1.95;
-      head.castShadow = true;
-      group.add(head);
+      head.position.y = 1.95; head.castShadow = true;
 
       const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.68, 0.07, 18), shirtMat);
-      hatBrim.position.y = 2.25;
-      hatBrim.castShadow = true;
-      group.add(hatBrim);
+      hatBrim.position.y = 2.25; hatBrim.castShadow = true;
       const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.43, 0.34, 18), shirtMat);
       hatTop.position.y = 2.42;
-      group.add(hatTop);
 
       const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
       const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
       leftEye.position.set(-0.14, 1.98, 0.38);
       const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
       rightEye.position.set(0.14, 1.98, 0.38);
-      group.add(leftEye, rightEye);
+
+      group.add(leftLeg, rightLeg, torso, backpack, leftArm, rightArm, head, hatBrim, hatTop, leftEye, rightEye);
 
       if (labelText) {
         const tag = createTextSprite(labelText);
@@ -1049,15 +1089,11 @@
       if (isMoving) {
         avatar.userData.walkCycle += dt * 14;
         const swing = Math.sin(avatar.userData.walkCycle) * 0.65;
-        leftLeg.rotation.x = swing;
-        rightLeg.rotation.x = -swing;
-        leftArm.rotation.x = -swing * 0.8;
-        rightArm.rotation.x = swing * 0.8;
+        leftLeg.rotation.x = swing; rightLeg.rotation.x = -swing;
+        leftArm.rotation.x = -swing * 0.8; rightArm.rotation.x = swing * 0.8;
       } else {
-        leftLeg.rotation.x *= 0.8;
-        rightLeg.rotation.x *= 0.8;
-        leftArm.rotation.x *= 0.8;
-        rightArm.rotation.x *= 0.8;
+        leftLeg.rotation.x *= 0.8; rightLeg.rotation.x *= 0.8;
+        leftArm.rotation.x *= 0.8; rightArm.rotation.x *= 0.8;
       }
     }
 
@@ -1072,27 +1108,26 @@
       scene.add(localPlayer);
     }
 
-    function spawnCelebrationParticles(pos) {
-      const colors = [0xfacc15, 0x4ade80, 0x38bdf8, 0xf472b6];
-      for (let i = 0; i < 40; i++) {
+    function spawnCelebrationParticles(pos, palette = [0xfacc15, 0x4ade80, 0x38bdf8, 0xf472b6]) {
+      for (let i = 0; i < 32; i++) {
         const p = new THREE.Mesh(
-          new THREE.BoxGeometry(0.22, 0.22, 0.22),
-          new THREE.MeshBasicMaterial({ color: colors[i % colors.length] })
+          new THREE.BoxGeometry(0.2, 0.2, 0.2),
+          new THREE.MeshBasicMaterial({ color: palette[i % palette.length] })
         );
-        p.position.copy(pos).add(new THREE.Vector3(0, 2.2, 0));
+        p.position.copy(pos).add(new THREE.Vector3(0, 1.5, 0));
         p.userData.vel = new THREE.Vector3(
-          (Math.random() - 0.5) * 0.38,
-          Math.random() * 0.38 + 0.15,
-          (Math.random() - 0.5) * 0.38
+          (Math.random() - 0.5) * 0.35,
+          Math.random() * 0.35 + 0.14,
+          (Math.random() - 0.5) * 0.35
         );
-        p.userData.life = 65;
+        p.userData.life = 55;
         scene.add(p);
         particles.push(p);
       }
     }
 
     // =========================================================================
-    // 3. KONTROL INPUT (KEYBOARD & TOUCH JOYSTICK)
+    // 3. KONTROL INPUT & DETEKSI BIOMA / KOMPAS
     // =========================================================================
     const keys = {};
     let joyVec = { x: 0, z: 0 };
@@ -1150,10 +1185,10 @@
       }
     });
 
-    function getGroundHeightAt(x, z) {
+    function getPlatformInfoAt(x, z) {
       for (const p of platforms) {
         if (p.type === 'circle') {
-          if (Math.hypot(x - p.x, z - p.z) <= p.r) return p.topY;
+          if (Math.hypot(x - p.x, z - p.z) <= p.r) return { topY: p.topY, name: p.name };
         } else if (p.type === 'bridge') {
           const dx = p.x2 - p.x1;
           const dz = p.z2 - p.z1;
@@ -1161,10 +1196,33 @@
           const t = Math.max(0, Math.min(1, ((x - p.x1) * dx + (z - p.z1) * dz) / lenSq));
           const projX = p.x1 + t * dx;
           const projZ = p.z1 + t * dz;
-          if (Math.hypot(x - projX, z - projZ) <= p.halfW) return p.topY;
+          if (Math.hypot(x - projX, z - projZ) <= p.halfW) return { topY: p.topY, name: p.name };
         }
       }
-      return -10;
+      return { topY: -10, name: "Lautan Terbuka" };
+    }
+
+    function updateExplorerCompass() {
+      if (!localPlayer) return;
+      const nextGate = gateObjects.find(g => !g.solved);
+      const targetEl = document.getElementById('hud-next-target');
+      const arrowEl = document.getElementById('compass-arrow');
+
+      if (!nextGate) {
+        targetEl.textContent = "Semua Prasasti Terpecahkan!";
+        arrowEl.style.transform = `rotate(0deg)`;
+        return;
+      }
+
+      const dx = nextGate.x - localPlayer.position.x;
+      const dz = nextGate.z - localPlayer.position.z;
+      const dist = Math.round(Math.hypot(dx, dz));
+      // Sudut relatif terhadap arah depan kamera (-Z adalah 0 derajat)
+      const angleRad = Math.atan2(dx, -dz);
+      const angleDeg = (angleRad * 180) / Math.PI;
+
+      targetEl.textContent = `Prasasti Pos ${nextGate.gateNumber} (${dist}m)`;
+      arrowEl.style.transform = `rotate(${angleDeg}deg)`;
     }
 
     // =========================================================================
@@ -1187,8 +1245,8 @@
       const gameLink = getShareUrlWithCode(code);
 
       const message = 
-`🎮 *UNDANGAN GAME EDUKASI 3D INTERAKTIF* 🎮
-Halo anak-anak hebat! Yuk gabung bermain bersama ${teacher} di *Petualangan Pulau Edukasi 3D*.
+`🧭 *UNDANGAN EKSPEDISI PETUALANGAN 3D* 🧭
+Halo anak-anak hebat! Yuk gabung menjelajahi kepulauan 3D bersama ${teacher} di *Ekspedisi Pulau Penjelajah 3D*.
 
 📚 *Mata Pelajaran:* ${mapel}
 📖 *Materi:* ${materi}
@@ -1199,8 +1257,8 @@ ${gameLink}
 
 *Cara Bergabung:*
 1. Klik link di atas (Kode Kelas otomatis terisi).
-2. Pilih *"Gabung Kelas (Siswa)"*.
-3. Masukkan *Nama Lengkap* & *Nomor Absen*, lalu klik *Masuk*!`;
+2. Pilih *"Gabung Ekspedisi (Siswa)"*.
+3. Masukkan *Nama Lengkap* & *Nomor Absen*, lalu mulai bertualang!`;
 
       const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
       window.open(waUrl, '_blank');
@@ -1272,7 +1330,7 @@ ${gameLink}
         return;
       }
 
-      Swal.fire({ title: 'Menghubungkan ke Pulau 3D...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: 'Menyiapkan Perahu Ekspedisi...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
       const resp = await callGAS({
         action: 'join_class',
@@ -1291,7 +1349,6 @@ ${gameLink}
       }
 
       if (resp.status === 'offline') {
-        // Ambil dari pilihan offline siswa
         const offMapel = document.getElementById('stu-offline-mapel').value;
         const offMateri = document.getElementById('stu-offline-materi').value;
         APP_STATE.selectedMapel = offMapel;
@@ -1339,14 +1396,14 @@ ${gameLink}
     function triggerGateQuiz(gateObj) {
       if (APP_STATE.isQuizOpen || gateObj.solved) return;
       APP_STATE.isQuizOpen = true;
-      APP_STATE.statusText = `Menjawab Pos ${gateObj.gateNumber}`;
+      APP_STATE.statusText = `Memecahkan Prasasti ${gateObj.gateNumber}`;
 
       const soal = ACTIVE_QUESTIONS[gateObj.gateNumber - 1] || ACTIVE_QUESTIONS[0];
 
       Swal.fire({
         title: `
           <div class="text-xs font-bold text-emerald-600 uppercase tracking-wider">${APP_STATE.selectedMapel} • ${APP_STATE.selectedMateri}</div>
-          <div class="text-blue-600 text-lg font-extrabold mt-0.5">Gerbang Tantangan Pos ${gateObj.gateNumber}</div>
+          <div class="text-blue-600 text-lg font-extrabold mt-0.5">Prasasti Misteri Pos ${gateObj.gateNumber}</div>
         `,
         html: `
           <div class="text-left bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-4">
@@ -1372,7 +1429,7 @@ ${gameLink}
       const soal = ACTIVE_QUESTIONS[gateNum - 1] || ACTIVE_QUESTIONS[0];
       const gateObj = gateObjects.find(g => g.gateNumber === gateNum);
       const isCorrect = (chosenOpt === soal.kunci);
-      const pembahasanHTML = formatPecahanHTML(soal.pembahasan || 'Hebat! Gerbang terbuka, lanjutkan perjalananmu.');
+      const pembahasanHTML = formatPecahanHTML(soal.pembahasan || 'Hebat! Prasasti terbuka, lanjutkan penjelajahanmu.');
 
       if (isCorrect) {
         APP_STATE.score += 20;
@@ -1388,9 +1445,9 @@ ${gameLink}
 
         await Swal.fire({
           icon: 'success',
-          title: 'Jawaban Benar! +20 Poin',
+          title: 'Prasasti Terpecahkan! +20 Poin',
           html: `<div class="text-sm text-slate-700 leading-loose">${pembahasanHTML}</div>`,
-          confirmButtonText: 'Lanjut Petualangan',
+          confirmButtonText: 'Lanjut Jelajah',
           confirmButtonColor: '#16a34a'
         });
       } else {
@@ -1410,7 +1467,7 @@ ${gameLink}
       }
 
       APP_STATE.isQuizOpen = false;
-      APP_STATE.statusText = 'Sedang Bermain';
+      APP_STATE.statusText = `Menjelajah (${APP_STATE.currentBiome})`;
 
       if (gateObjects.every(g => g.solved) && !APP_STATE.isFinished) {
         finishStudentAdventure();
@@ -1419,8 +1476,8 @@ ${gameLink}
 
     async function finishStudentAdventure() {
       APP_STATE.isFinished = true;
-      APP_STATE.statusText = 'Selesai';
-      const xyz = localPlayer ? `${localPlayer.position.x.toFixed(1)},${localPlayer.position.y.toFixed(1)},${localPlayer.position.z.toFixed(1)}` : '0,1,-96';
+      APP_STATE.statusText = 'Selesai Ekspedisi';
+      const xyz = localPlayer ? `${localPlayer.position.x.toFixed(1)},${localPlayer.position.y.toFixed(1)},${localPlayer.position.z.toFixed(1)}` : '0,1,-108';
 
       await callGAS({
         action: 'submit_final',
@@ -1440,14 +1497,17 @@ ${gameLink}
 
       Swal.fire({
         icon: 'success',
-        title: 'Petualangan Selesai!',
+        title: 'Ekspedisi Selesai!',
         html: `
           <div class="space-y-2 text-sm">
-            <p>Selamat <b>${APP_STATE.playerName}</b>, kamu telah menyelesaikan kuis <b>${APP_STATE.selectedMapel} (${APP_STATE.selectedMateri})</b>!</p>
+            <p>Selamat <b>${APP_STATE.playerName}</b>, kamu telah menjelajahi seluruh kepulauan dan menyelesaikan misi <b>${APP_STATE.selectedMapel} (${APP_STATE.selectedMateri})</b>!</p>
             <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200 font-bold text-emerald-800 text-lg">
-              Skor Akhir: ${APP_STATE.score} / 100
+              Total Skor: ${APP_STATE.score} Poin
             </div>
-            <p class="text-xs text-slate-500">Benar: ${APP_STATE.correctCount} | Salah: ${APP_STATE.wrongCount} • Nilai otomatis tercatat di Spreadsheet Guru.</p>
+            <p class="text-xs text-slate-500">
+              Prasasti Benar: ${APP_STATE.correctCount}/5 • Permata Ditemukan: ${APP_STATE.gemsCollected}/10<br/>
+              Nilai otomatis tercatat di Spreadsheet Guru.
+            </p>
           </div>
         `,
         confirmButtonText: 'Tetap Jelajahi Pulau'
@@ -1469,7 +1529,7 @@ ${gameLink}
       APP_STATE.selectedMateri = materi;
       ACTIVE_QUESTIONS = JSON.parse(JSON.stringify(REPOSITORY_SOAL[mapel][materi]));
 
-      Swal.fire({ title: 'Membuka Sesi Kelas...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      Swal.fire({ title: 'Membuka Sesi Ekspedisi...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       const resp = await callGAS({
         action: 'create_session',
         kode_kelas: code,
@@ -1545,7 +1605,7 @@ ${gameLink}
       container.innerHTML = soalList.map((q, idx) => `
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
           <div class="flex justify-between items-center">
-            <span class="font-bold text-xs text-emerald-700 uppercase">Soal Pos Gerbang #${idx + 1}</span>
+            <span class="font-bold text-xs text-emerald-700 uppercase">Prasasti Pos #${idx + 1}</span>
             <span class="text-[11px] font-semibold text-slate-400">${mapel} — ${materi}</span>
           </div>
           <textarea id="q-text-${idx}" oninput="updateQuestionPreview(${idx})" rows="2" class="w-full p-2.5 border rounded-xl text-sm font-medium">${q.pertanyaan}</textarea>
@@ -1580,7 +1640,6 @@ ${gameLink}
       document.getElementById('question-modal').classList.remove('hidden');
       renderEditorQuestions(curMapel, curMateri);
 
-      // Sinkronkan dengan Bank_Soal Spreadsheet jika online
       if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith('http')) {
         const resp = await callGAS({ action: 'get_questions', mapel: curMapel, materi: curMateri });
         if (resp && resp.questions && resp.questions.length >= 5) {
@@ -1654,7 +1713,6 @@ ${gameLink}
       APP_STATE.selectedMateri = materi;
       ACTIVE_QUESTIONS = JSON.parse(JSON.stringify(updatedList));
 
-      // Sinkronkan dropdown di form guru & header HUD guru
       populateMapelDropdown('teacher-mapel', mapel);
       populateMateriDropdown('teacher-mapel', 'teacher-materi', materi);
       const hudLabel = document.getElementById('t-hud-mapel-materi');
@@ -1694,7 +1752,7 @@ ${gameLink}
             updateRemoteAvatars(resp.players);
             if (resp.session_active === false && !APP_STATE.isFinished) {
               APP_STATE.isFinished = true;
-              Swal.fire('Sesi Ditutup Guru', 'Guru telah mengakhiri sesi pembelajaran ini.', 'info');
+              Swal.fire('Sesi Ditutup Guru', 'Guru telah mengakhiri sesi ekspedisi ini.', 'info');
             }
           }
         } else if (APP_STATE.role === 'teacher') {
@@ -1758,7 +1816,7 @@ ${gameLink}
       document.getElementById('t-student-count').textContent = players.length;
       const tbody = document.getElementById('t-students-tbody');
       if (players.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Menunggu siswa bergabung menggunakan kode <b>${APP_STATE.classCode}</b>...</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">Menunggu penjelajah bergabung menggunakan kode <b>${APP_STATE.classCode}</b>...</td></tr>`;
         return;
       }
 
@@ -1766,8 +1824,8 @@ ${gameLink}
 
       tbody.innerHTML = players.map(p => {
         let badgeClass = 'bg-sky-100 text-sky-700';
-        if (p.status === 'Selesai') badgeClass = 'bg-emerald-100 text-emerald-700';
-        else if (p.status.includes('Menjawab')) badgeClass = 'bg-amber-100 text-amber-800';
+        if (p.status.includes('Selesai')) badgeClass = 'bg-emerald-100 text-emerald-700';
+        else if (p.status.includes('Memecahkan')) badgeClass = 'bg-amber-100 text-amber-800';
 
         return `
           <tr class="hover:bg-slate-50 transition">
@@ -1809,7 +1867,13 @@ ${gameLink}
       });
       gateObjects.forEach((g, idx) => {
         g.crystal.rotation.y += 2.0 * dt;
-        g.crystal.position.y = 6.5 + Math.sin(elapsed * 3 + idx) * 0.25;
+        g.crystal.position.y = 6.2 + Math.sin(elapsed * 3 + idx) * 0.25;
+      });
+      gemObjects.forEach((gm, idx) => {
+        if (!gm.collected) {
+          gm.mesh.rotation.y += 2.6 * dt;
+          gm.mesh.position.y = 1.4 + Math.sin(elapsed * 3.5 + idx) * 0.2;
+        }
       });
 
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -1848,11 +1912,19 @@ ${gameLink}
         playerVelocityY -= 0.75 * dt;
         localPlayer.position.y += playerVelocityY;
 
-        const groundY = getGroundHeightAt(localPlayer.position.x, localPlayer.position.z);
-        if (groundY > -5 && localPlayer.position.y <= groundY && playerVelocityY <= 0) {
-          localPlayer.position.y = groundY;
+        const platInfo = getPlatformInfoAt(localPlayer.position.x, localPlayer.position.z);
+        if (platInfo.topY > -5 && localPlayer.position.y <= platInfo.topY && playerVelocityY <= 0) {
+          localPlayer.position.y = platInfo.topY;
           playerVelocityY = 0;
           isGrounded = true;
+
+          if (APP_STATE.currentBiome !== platInfo.name) {
+            APP_STATE.currentBiome = platInfo.name;
+            document.getElementById('hud-biome-name').textContent = platInfo.name;
+            if (!APP_STATE.isFinished) {
+              APP_STATE.statusText = `Menjelajah (${platInfo.name})`;
+            }
+          }
         }
 
         if (localPlayer.position.y < -4) {
@@ -1861,11 +1933,27 @@ ${gameLink}
           playerVelocityY = 0;
         }
 
+        // Ambil Permata Penjelajah (+5 Poin)
+        gemObjects.forEach(gm => {
+          if (!gm.collected && Math.hypot(localPlayer.position.x - gm.x, localPlayer.position.z - gm.z) < 1.8) {
+            gm.collected = true;
+            gm.mesh.visible = false;
+            APP_STATE.gemsCollected += 1;
+            APP_STATE.score += 5;
+            document.getElementById('hud-gems').textContent = APP_STATE.gemsCollected;
+            document.getElementById('hud-score').textContent = APP_STATE.score;
+            spawnCelebrationParticles(gm.mesh.position, [0x22d3ee, 0x38bdf8, 0xffffff]);
+          }
+        });
+
+        // Cek Prasasti Kuis
         gateObjects.forEach(g => {
           if (!g.solved && Math.hypot(localPlayer.position.x - g.x, localPlayer.position.z - g.z) < 2.9) {
             triggerGateQuiz(g);
           }
         });
+
+        updateExplorerCompass();
 
         const desiredCamPos = new THREE.Vector3(
           localPlayer.position.x,
@@ -1888,8 +1976,8 @@ ${gameLink}
           camera.position.lerp(camTarget, 0.08);
           camera.lookAt(targetMesh.position);
         } else {
-          camera.position.set(Math.sin(elapsed * 0.25) * 26, 26, -42 + Math.cos(elapsed * 0.25) * 45);
-          camera.lookAt(0, 1, -45);
+          camera.position.set(Math.sin(elapsed * 0.25) * 28, 28, -48 + Math.cos(elapsed * 0.25) * 50);
+          camera.lookAt(0, 1, -50);
         }
       } else {
         camera.position.set(Math.sin(elapsed * 0.3) * 22, 17, 22 - Math.cos(elapsed * 0.3) * 15);
